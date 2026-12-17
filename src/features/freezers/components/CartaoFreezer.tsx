@@ -2,8 +2,8 @@ import { BotaoExcluir } from "@/components/ui/BotaoExcluir";
 import { Card } from "@/components/ui/Card";
 import { excluirFreezer } from "../actions";
 import type { FreezerComItens } from "../queries";
+import { AdicionarSabor } from "./AdicionarSabor";
 import { ItemFreezer } from "./ItemFreezer";
-import { SaborForm } from "./SaborForm";
 
 export function CartaoFreezer({ freezer, sabores }: { freezer: FreezerComItens; sabores: string[] }) {
   const idTitulo = `freezer-${freezer.id}`;
@@ -29,13 +29,14 @@ export function CartaoFreezer({ freezer, sabores }: { freezer: FreezerComItens; 
             ))}
           </ul>
         )}
-        <details className="rounded-campo border-2 border-dashed border-borda p-3" open={freezer.itens.length === 0}>
-          <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-primaria-escura">+ Adicionar sabor</summary>
-          <div className="pt-3">
-            <SaborForm freezerId={freezer.id} sabores={sabores} />
-          </div>
-        </details>
-        <BotaoExcluir acao={excluirFreezer} id={freezer.id} rotulo="Excluir freezer" nomeAcessivel={`Excluir ${freezer.nome} e os sabores dele`} />
+        <AdicionarSabor freezerId={freezer.id} sabores={sabores} abertoNoInicio={freezer.itens.length === 0} />
+        <BotaoExcluir
+          acao={excluirFreezer}
+          id={freezer.id}
+          rotulo="Excluir freezer"
+          nomeAcessivel={`Excluir freezer: ${freezer.nome}`}
+          pergunta={freezer.itens.length === 0 ? `Excluir ${freezer.nome}?` : `Excluir ${freezer.nome} e ${freezer.itens.length === 1 ? "o sabor anotado" : `os ${freezer.itens.length} sabores anotados`} nele?`}
+        />
       </section>
     </Card>
   );

@@ -73,30 +73,41 @@ export async function adicionarSabor(anterior: EstadoFormulario, formData: FormD
   return { ok: resultado.somou ? `Somado ao ${resultado.sabor} que já estava: agora ${total}.` : `${sabor} anotado: ${total}.`, envio };
 }
 
-export async function alterarQuantidade(anterior: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+// Botões −1/+1: a soma é feita no banco, então dois toques seguidos (ou dois aparelhos) não se
+// sobrescrevem. Nunca fica negativo nem passa do máximo; −1 com zero não grava nada.
+export async function somarUm(anterior: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
   const funcionario = await exigirPermissao("pode_lancar_estoque");
   const envio = proximoEnvio(anterior);
-  const campos = lerFormulario(formData);
+  const dados = deltaSchema.safeParse(lerFormulario(formData));
+  if (!dados.success) return { erro: "Não deu para mudar a quantidade. Recarregue a página.", envio };
+  const { id, delta } = dados.data;
 
-  let novaQuantidade;
-  let id;
-  if ("delta" in campos) {
-    const dados = deltaSchema.safeParse(campos);
-    if (!dados.success) return { erro: NAO_ENCONTRADO, envio };
-    id = dados.data.id;
-    // Soma no banco: dois toques seguidos (ou dois aparelhos) não se sobrescrevem. Nunca fica negativo nem passa do máximo.
-    novaQuantidade = sql`least(greatest(${freezerItens.quantidade} + ${dados.data.delta}, 0), ${QUANTIDADE_MAXIMA})`;
-  } else {
-    const dados = contagemSchema.safeParse(campos);
-    if (!dados.success) return { campos: errosPorCampo(dados.error), envio };
-    id = dados.data.id;
-    novaQuantidade = dados.data.quantidade;
-  }
+  const [item] = await getDb().select({ quantidade: freezerItens.quantidade }).from(freezerItens).where(eq(freezerItens.id, id)).limit(1);
+  if (!item) return { erro: NAO_ENCONTRADO, envio };
+  if (delta < 0 && item.quantidade === 0) return { envio };
+  await getDb()
+    .update(freezerItens)
+    .set({
+      quantidade: sql`least(greatest(${freezerItens.quantidade} + ${delta}, 0), ${QUANTIDADE_MAXIMA})`,
+      atualizadoPor: funcionario.id,
+      atualizadoEm: sql`now()`,
+    })
+    .where(eq(freezerItens.id, id));
+  revalidatePath(CAMINHO);
+  return { envio };
+}
+
+// "Corrigir": grava o número contado.
+export async function corrigirQuantidade(anterior: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  const funcionario = await exigirPermissao("pode_lancar_estoque");
+  const envio = proximoEnvio(anterior);
+  const dados = contagemSchema.safeParse(lerFormulario(formData));
+  if (!dados.success) return { campos: errosPorCampo(dados.error), envio };
 
   const alterados = await getDb()
     .update(freezerItens)
-    .set({ quantidade: novaQuantidade, atualizadoPor: funcionario.id, atualizadoEm: sql`now()` })
-    .where(eq(freezerItens.id, id))
+    .set({ quantidade: dados.data.quantidade, atualizadoPor: funcionario.id, atualizadoEm: sql`now()` })
+    .where(eq(freezerItens.id, dados.data.id))
     .returning({ id: freezerItens.id });
   if (alterados.length === 0) return { erro: NAO_ENCONTRADO, envio };
   revalidatePath(CAMINHO);
@@ -112,5 +123,5 @@ export async function removerSabor(anterior: EstadoFormulario, formData: FormDat
   const apagados = await getDb().delete(freezerItens).where(eq(freezerItens.id, dados.data.id)).returning({ id: freezerItens.id });
   if (apagados.length === 0) return { erro: NAO_ENCONTRADO, envio };
   revalidatePath(CAMINHO);
-  return { ok: "Sabor tirado do freezer.", envio };
+  return { ok: "Sabor removido do freezer.", envio };
 }

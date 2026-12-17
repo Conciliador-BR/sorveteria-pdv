@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/Card";
 import { listarFreezers } from "../queries";
+import { sugerirNomeFreezer } from "../regras";
 import { CartaoFreezer } from "./CartaoFreezer";
 import { NovoFreezerForm } from "./NovoFreezerForm";
 
@@ -21,7 +22,7 @@ export async function AbaFreezers() {
             <p className="text-texto-suave">Crie o primeiro em “Novo freezer” e depois adicione os sabores.</p>
           </Card>
         ) : (
-          <ul className="grid gap-4 xl:grid-cols-2">
+          <ul className="grid gap-4 2xl:grid-cols-2">
             {freezers.map((freezer) => (
               <li key={freezer.id}>
                 <CartaoFreezer freezer={freezer} sabores={sabores} />
@@ -35,7 +36,7 @@ export async function AbaFreezers() {
           <h2 id="titulo-novo-freezer" className="text-xl font-semibold">
             Novo freezer
           </h2>
-          <NovoFreezerForm sugestao={`Freezer ${freezers.length + 1}`} />
+          <NovoFreezerForm sugestao={sugerirNomeFreezer(freezers.map((freezer) => freezer.nome))} />
         </Card>
       </section>
     </div>

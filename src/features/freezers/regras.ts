@@ -11,6 +11,14 @@ const nomes: Record<Embalagem, { um: string; varios: string; opcao: string }> = 
   unidade: { um: "unidade", varios: "unidades", opcao: "Outra unidade" },
 };
 
+// Menor "Freezer N" ainda livre, para a sugestão do formulário não bater num nome que já existe.
+export function sugerirNomeFreezer(nomes: string[]) {
+  const usados = new Set(nomes.map((nome) => nome.trim().toLocaleLowerCase("pt-BR")));
+  let numero = 1;
+  while (usados.has(`freezer ${numero}`)) numero += 1;
+  return `Freezer ${numero}`;
+}
+
 export const rotuloOpcaoEmbalagem = (embalagem: Embalagem) => nomes[embalagem].opcao;
 
 // "1 caixa", "12 picolés", "0 potes".

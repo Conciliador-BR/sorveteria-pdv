@@ -27,7 +27,7 @@ export function SaborForm({ freezerId, sabores }: { freezerId: string; sabores: 
           <option key={sabor} value={sabor} />
         ))}
       </datalist>
-      <Selecao name="embalagem" rotulo="Tipo" defaultValue="caixa" erro={erro.embalagem}>
+      <Selecao name="embalagem" rotulo="Embalagem" defaultValue="caixa" erro={erro.embalagem}>
         {EMBALAGENS.map((embalagem) => (
           <option key={embalagem} value={embalagem}>
             {rotuloOpcaoEmbalagem(embalagem)}
