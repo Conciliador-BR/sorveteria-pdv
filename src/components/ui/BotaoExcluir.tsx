@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { RetornoFormulario } from "@/components/ui/RetornoFormulario";
+import { Button } from "./Button";
+import { RetornoFormulario } from "./RetornoFormulario";
 import type { EstadoFormulario } from "@/lib/formulario";
 
 type BotaoExcluirProps = {

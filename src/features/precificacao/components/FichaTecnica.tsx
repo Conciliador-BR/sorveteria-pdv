@@ -2,7 +2,7 @@ import { formatarReais } from "@/lib/dinheiro";
 import { removerItemFicha } from "../actions-ficha";
 import type { InsumoLista, ItemFichaLista } from "../queries";
 import { rotuloUnidade } from "../regras";
-import { BotaoExcluir } from "./BotaoExcluir";
+import { BotaoExcluir } from "@/components/ui/BotaoExcluir";
 import { ItemFichaForm } from "./ItemFichaForm";
 
 // Receita do produto: cada insumo com a quantidade e quanto ele custa nessa quantidade.

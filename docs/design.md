@@ -34,7 +34,7 @@
 
 **Componentes** (um por arquivo, sem regra de negócio):
 
-- `src/components/ui/`: `Button` (variantes `primario`, `cobrar`, `secundario`, `perigo`, `fantasma`; tamanhos `md` 48 px e `lg` 64 px; `carregando` desabilita e troca o texto por `textoCarregando`; `estiloBotao()` estiliza um `Link`), `Campo` (rótulo, dica e erro ligados por `aria-describedby`/`aria-invalid`), `Card`, `Badge`, `Aviso` (erro com `role="alert"`, sucesso e info com `role="status"`).
+- `src/components/ui/`: `Button` (variantes `primario`, `cobrar`, `secundario`, `perigo`, `fantasma`; tamanhos `md` 48 px e `lg` 64 px; `carregando` desabilita e troca o texto por `textoCarregando`; `estiloBotao()` estiliza um `Link`), `Campo` (rótulo, dica e erro ligados por `aria-describedby`/`aria-invalid`), `Card`, `Badge`, `Aviso` (erro com `role="alert"`, sucesso e info com `role="status"`), `Abas` (links `?aba=` com `aria-current`), `BotaoExcluir` (exclusão em dois toques: o primeiro pede confirmação).
 - `src/components/layout/`: `AppShell` (link "Pular para o conteúdo", menu lateral a partir de 1024 px, gaveta em `<dialog>` abaixo disso, barra superior com nome, papel e "Sair"), `ListaMenu`, `MenuCelular`, `Marca` e `PageHeader`. Os itens do menu vêm de `itensDoMenu` em `src/features/auth/menu.ts` (testado), conforme papel e permissões.
 
 ### Contrastes conferidos

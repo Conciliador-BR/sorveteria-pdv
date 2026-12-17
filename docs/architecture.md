@@ -51,7 +51,7 @@ sorveteria-pdv/
 │   │       ├── caixa/page.tsx (abrir caixa; com caixa aberto leva a /vender/caixa), caixa/fechamento/[id]/page.tsx
 │   │       ├── comandas/page.tsx (leva a /vender)
 │   │       ├── produtos/page.tsx
-│   │       ├── estoque/page.tsx
+│   │       ├── estoque/page.tsx        # abas por ?aba= (produtos, freezer)
 │   │       ├── vendas/page.tsx, vendas/[id]/page.tsx, vendas/csv/route.ts
 │   │       ├── dashboard/page.tsx
 │   │       ├── precificacao/page.tsx   # abas por ?aba= (precos, insumos, custos, taxas)
@@ -62,6 +62,7 @@ sorveteria-pdv/
 │   │   ├── funcionarios/
 │   │   ├── produtos/
 │   │   ├── estoque/
+│   │   ├── freezers/             # anotação de sabores e quantidades por freezer (aba Freezer do estoque)
 │   │   ├── caixa/
 │   │   ├── vendas/               # venda no balcão, comanda, itens e pagamento (carrinho em useCarrinho.ts)
 │   │   ├── historico/            # filtros, lista, detalhe e CSV das vendas
@@ -154,6 +155,8 @@ Plano de schema (Drizzle, em `src/db/schema/`). Tipos inferidos com `$inferSelec
 | `produtos` | `id`, `nome`, `categoria_id`, `tipo_venda` (`unidade`/`peso`), `preco_centavos` (por unidade ou kg), `codigo`, `estoque_minimo`, `baixa_automatica`, `ativo`, `imagem` (id da galeria padrão em `public/produtos/galeria/`) ou `foto_id` (foto enviada); nunca os dois (CHECK) |
 | `produto_fotos` | `id`, `tipo` (`image/webp`/`jpeg`/`png`, conferido pelos primeiros bytes), `conteudo` (`bytea`, até 300 KB), `criado_em`. Entregue por `GET /fotos-produtos/[id]` só para quem está logado; trocar ou remover a foto apaga a antiga e cria `id` novo (cache longo sem imagem velha) |
 | `estoque_movimentos` | `id`, `produto_id`, `tipo` (`entrada`/`saida`/`ajuste`/`venda`/`cancelamento`), `quantidade` (numeric, sinal indica direção), `motivo`, `observacao`, `venda_id`, `funcionario_id`, `criado_em` |
+| `freezers` | `id`, `nome` (único sem diferenciar maiúsculas), `criado_em` |
+| `freezer_itens` | `id`, `freezer_id` (cascade), `sabor`, `embalagem` (`caixa`/`pote`/`picole`/`unidade`), `quantidade` (inteiro ≥ 0), `atualizado_por`, `atualizado_em`; único por freezer + sabor (sem diferenciar maiúsculas) + embalagem |
 | `caixas` | `id`, `funcionario_id`, `status`, `aberto_em`, `fechado_em`, `fundo_centavos`, `esperado_centavos`, `contado_centavos`, `diferenca_centavos`, `observacao`, `sem_fundo`; índice único parcial: um `aberto` por funcionário |
 | `caixa_movimentos` | `id`, `caixa_id`, `tipo` (`sangria`/`suprimento`), `valor_centavos`, `motivo`, `funcionario_id`, `criado_em` |
 | `vendas` | `id`, `numero` (sequencial), `caixa_id`, `funcionario_id`, `tipo` (`balcao`/`comanda`), `identificacao`, `status` (`aberta`/`concluida`/`cancelada`), `total_centavos`, `troco_centavos`, `aberta_em`, `concluida_em`, `cancelada_por`, `cancelada_em`, `motivo_cancelamento` |
@@ -172,6 +175,8 @@ Plano de schema (Drizzle, em `src/db/schema/`). Tipos inferidos com `$inferSelec
 | `auditoria` | `id`, `tabela`, `registro_id`, `acao`, `dados` (jsonb), `funcionario_id`, `criado_em` |
 
 Precificação: cálculo puro em `src/features/precificacao/regras.ts`, usado pela tela (simulador ao vivo) e pelo servidor. O custo do produto não é copiado para `produtos`; `custoUnitarioDosProdutos()` (`queries.ts`) devolve o custo por unidade ou kg de quem tem ficha, para outras telas (ex.: valor do estoque) usarem `custo ?? preço`. Todas as Server Actions chamam `exigirDono()`; só "usar este preço" mexe em `produtos.preco_centavos`, numa transação com trava do produto e linha em `auditoria` (`origem: precificacao`). Os cadastros da precificação são planejamento e não vão para a auditoria.
+
+Freezers: anotação à mão do que há em cada freezer, separada do saldo de produtos; não entra em venda, baixa nem valor de estoque. Quem tem `pode_lancar_estoque` cria e exclui freezers e anota sabores. Adicionar um sabor que já está no freezer com a mesma embalagem soma a quantidade (transação com trava do freezer); os botões −1/+1 somam no banco e nunca deixam negativo. Sem auditoria: a linha guarda só quem mexeu por último.
 
 Saldo de estoque: soma de `estoque_movimentos` por produto (consulta agregada). `quantidade` é inteiro: unidades ou gramas, conforme o `tipo_venda` do produto; por isso o tipo não muda depois que o produto tem venda ou estoque.
 

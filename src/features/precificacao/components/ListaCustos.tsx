@@ -4,7 +4,7 @@ import { formatarReais } from "@/lib/dinheiro";
 import { excluirCustoFixo, excluirMaquina } from "../actions";
 import type { CustoFixoLista, MaquinaLista } from "../queries";
 import { depreciacaoMensal } from "../regras";
-import { BotaoExcluir } from "./BotaoExcluir";
+import { BotaoExcluir } from "@/components/ui/BotaoExcluir";
 import { CustoFixoForm } from "./CustoFixoForm";
 import { MaquinaForm } from "./MaquinaForm";
 

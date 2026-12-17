@@ -1,18 +1,26 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { ABAS, type Aba } from "../abas";
+
+type AbasProps<Id extends string> = {
+  /** Endereço da página; cada aba vira `caminho?aba=id`. */
+  caminho: string;
+  abas: readonly { id: Id; rotulo: string }[];
+  atual: Id;
+  /** Nome da navegação para leitor de tela ("Partes da precificação"). */
+  rotulo: string;
+};
 
 // Abas como links (?aba=…): cada uma é uma página que dá para recarregar e compartilhar.
-export function AbasPrecificacao({ atual }: { atual: Aba }) {
+export function Abas<Id extends string>({ caminho, abas, atual, rotulo }: AbasProps<Id>) {
   return (
-    <nav aria-label="Partes da precificação" className="-mx-1 overflow-x-auto px-1 pb-1">
+    <nav aria-label={rotulo} className="-mx-1 overflow-x-auto px-1 pb-1">
       <ul className="flex min-w-max gap-2">
-        {ABAS.map((aba) => {
+        {abas.map((aba) => {
           const ativa = aba.id === atual;
           return (
             <li key={aba.id}>
               <Link
-                href={`/precificacao?aba=${aba.id}`}
+                href={`${caminho}?aba=${aba.id}`}
                 aria-current={ativa ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-12 items-center rounded-botao px-4 font-semibold transition-colors",

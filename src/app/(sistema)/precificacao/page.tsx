@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Abas } from "@/components/ui/Abas";
 import { Card } from "@/components/ui/Card";
 import { exigirDono } from "@/features/auth/sessao";
-import { lerAba } from "@/features/precificacao/abas";
-import { AbasPrecificacao } from "@/features/precificacao/components/AbasPrecificacao";
+import { ABAS, lerAba } from "@/features/precificacao/abas";
 import { CustoFixoForm } from "@/features/precificacao/components/CustoFixoForm";
 import { ExplicacaoMargem } from "@/features/precificacao/components/ExplicacaoMargem";
 import { InsumoForm } from "@/features/precificacao/components/InsumoForm";
@@ -36,7 +36,7 @@ export default async function PrecificacaoPage({ searchParams }: { searchParams:
   return (
     <div className="flex flex-col gap-6">
       <PageHeader titulo="Precificação" descricao="Seus custos para fabricar, a margem que você quer e o preço certo de cada produto. Só você vê esta tela." />
-      <AbasPrecificacao atual={aba} />
+      <Abas caminho="/precificacao" abas={ABAS} atual={aba} rotulo="Partes da precificação" />
       {aba === "precos" ? <AbaPrecos parametros={parametros} custosMensaisCentavos={custos.total} /> : null}
       {aba === "insumos" ? <AbaInsumos /> : null}
       {aba === "custos" ? (

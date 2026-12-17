@@ -3,7 +3,7 @@ import { formatarReais } from "@/lib/dinheiro";
 import { excluirInsumo } from "../actions";
 import type { InsumoLista } from "../queries";
 import { custoDeReferencia, rotuloUnidade } from "../regras";
-import { BotaoExcluir } from "./BotaoExcluir";
+import { BotaoExcluir } from "@/components/ui/BotaoExcluir";
 import { InsumoForm } from "./InsumoForm";
 
 export function ListaInsumos({ insumos }: { insumos: InsumoLista[] }) {

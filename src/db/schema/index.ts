@@ -6,3 +6,4 @@ export * from "./vendas";
 export * from "./configuracoes";
 export * from "./fiscal";
 export * from "./precificacao";
+export * from "./freezers";
