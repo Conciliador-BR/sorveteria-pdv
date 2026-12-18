@@ -59,7 +59,8 @@ export function ListaPrecos({ produtos, itens, insumos, parametros, custosMensai
                       rendimentoInicial={rendimento}
                       margemPropria={produto.margemPercentual}
                       margemPadrao={parametros.margemPadraoPercentual}
-                      despesasPercentual={despesas.total}
+                      semFaturamento={parametros.faturamentoMensalCentavos === null && custosMensaisCentavos > 0}
+                      despesas={{ fixo: despesas.fixo, imposto: despesas.imposto, cartao: despesas.cartao, perdas: despesas.perdas, total: despesas.total }}
                     />
                   </section>
                 </div>

@@ -30,7 +30,7 @@ export const idSchema = z.object({ id: z.uuid("Registro inválido. Recarregue a 
 export const insumoSchema = z.object({
   id: idOpcional,
   nome,
-  unidade: z.enum(["g", "ml", "un"], { error: "Escolha a unidade." }),
+  unidade: z.enum(["g", "kg", "ml", "l", "un"], { error: "Escolha a unidade." }),
   embalagemQuantidade: inteiro("Informe quanto vem na embalagem (número inteiro).", 10_000_000),
   embalagemPrecoCentavos: reais("Informe quanto você pagou, por exemplo 20,00."),
 });

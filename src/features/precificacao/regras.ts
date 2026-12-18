@@ -7,7 +7,7 @@ export const PERCENTUAL_MAXIMO = 10_000;
 // Mesmo teto do preço no cadastro de produtos (R$ 100.000,00).
 export const PRECO_MAXIMO_CENTAVOS = 100_000_00;
 
-export type UnidadeInsumo = "g" | "ml" | "un";
+export type UnidadeInsumo = "g" | "kg" | "ml" | "l" | "un";
 export type TipoVenda = "unidade" | "peso";
 
 // "30" → 3000; "2,5" → 250; "12,75%" → 1275. Vazio ou inválido → null.
@@ -29,6 +29,14 @@ export function percentualParaCampo(centesimos: number) {
 
 export function rotuloUnidade(unidade: UnidadeInsumo) {
   return unidade === "un" ? "un" : unidade;
+}
+
+// Na ficha técnica, insumo comprado em kg entra em gramas e em litros entra em ml:
+// o açúcar de 5 kg vira 5000 g na conta; o leite de 1 l vira 1000 ml.
+export function naUnidadeDaReceita<T extends { unidade: UnidadeInsumo; embalagemQuantidade: number }>(insumo: T): T {
+  const menor = ({ kg: "g", l: "ml" } as const)[insumo.unidade as "kg" | "l"];
+  if (!menor) return insumo;
+  return { ...insumo, unidade: menor, embalagemQuantidade: insumo.embalagemQuantidade * 1000 };
 }
 
 // Rendimento quando o produto ainda não foi configurado: a ficha é de 1 unidade (ou de 1 kg).
@@ -103,7 +111,22 @@ export function analisarProduto(produto: ProdutoAnalise, parametros: Parametros,
 
 // Custo do insumo numa medida fácil de conferir: por kg, por litro ou por unidade.
 export function custoDeReferencia(insumo: { unidade: UnidadeInsumo; embalagemQuantidade: number; embalagemPrecoCentavos: number }) {
-  const fator = insumo.unidade === "un" ? 1 : 1000;
-  const medida = { g: "kg", ml: "litro", un: "unidade" }[insumo.unidade];
+  const fator = insumo.unidade === "g" || insumo.unidade === "ml" ? 1000 : 1;
+  const medida = { g: "kg", kg: "kg", ml: "litro", l: "litro", un: "unidade" }[insumo.unidade];
   return { centavos: Math.round((insumo.embalagemPrecoCentavos * fator) / insumo.embalagemQuantidade), medida };
+}
+
+export type PartesDespesas = { fixo: number; imposto: number; cartao: number; perdas: number; total: number };
+
+// O preço aberto em reais: insumos + cada despesa sobre a venda = custo total; o que sobra é o lucro.
+// Cada despesa é arredondada para centavos e o lucro fecha a conta, para as linhas somarem o preço.
+export function composicaoDoPreco(precoCentavos: number, custoInsumosCentavos: number, partes: PartesDespesas) {
+  const sobre = (percentual: number) => Math.round((precoCentavos * percentual) / PERCENTUAL_MAXIMO);
+  const insumos = Math.round(custoInsumosCentavos);
+  const fixo = sobre(partes.fixo);
+  const imposto = sobre(partes.imposto);
+  const cartao = sobre(partes.cartao);
+  const perdas = sobre(partes.perdas);
+  const custoTotal = insumos + fixo + imposto + cartao + perdas;
+  return { insumos, fixo, imposto, cartao, perdas, custoTotal, lucro: precoCentavos - custoTotal };
 }
