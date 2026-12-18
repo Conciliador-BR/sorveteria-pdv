@@ -12,6 +12,7 @@ import {
   definirValorPeso,
   formatarDataHora,
   itensParaEnvio,
+  quantidadePorProduto,
   tempoAberta,
   totalDaVenda,
   totalDoCarrinho,
@@ -95,6 +96,15 @@ describe("carrinho", () => {
     expect(totalDoCarrinho(linhas)).toBe(0);
     linhas = definirModoPeso(linhas, "c", "gramas");
     expect(itensParaEnvio(linhas)).toEqual([{ produtoId: "p2", pesoGramas: 350 }]);
+  });
+
+  it("conta unidades somadas e um copo por linha de peso, para o selo dos cartões", () => {
+    let linhas = adicionarAoCarrinho([], casquinha, "a");
+    linhas = adicionarAoCarrinho(linhas, casquinha, "b");
+    linhas = definirPeso(adicionarAoCarrinho(linhas, sorveteKg, "c"), "c", 350);
+    linhas = adicionarAoCarrinho(linhas, sorveteKg, "d");
+    expect(Object.fromEntries(quantidadePorProduto(linhas))).toEqual({ p1: 2, p2: 2 });
+    expect(quantidadePorProduto([]).size).toBe(0);
   });
 
   it("quantidade zero remove a linha", () => {

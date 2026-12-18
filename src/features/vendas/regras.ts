@@ -124,6 +124,16 @@ export function totalDoCarrinho(linhas: LinhaCarrinho[]) {
   return linhas.reduce((soma, linha) => soma + totalDaLinha(linha), 0);
 }
 
+/** Quanto de cada produto está no carrinho, pelo id: unidades somadas; no produto por peso, um por copo (linha). */
+export function quantidadePorProduto(linhas: LinhaCarrinho[]) {
+  const contagem = new Map<string, number>();
+  for (const linha of linhas) {
+    const quanto = linha.produto.tipoVenda === "peso" ? 1 : linha.quantidade;
+    contagem.set(linha.produto.id, (contagem.get(linha.produto.id) ?? 0) + quanto);
+  }
+  return contagem;
+}
+
 function pesoInformado(linha: LinhaCarrinho) {
   return linha.modoPeso === "valor" ? linha.valorCentavos !== null : linha.pesoGramas !== null;
 }

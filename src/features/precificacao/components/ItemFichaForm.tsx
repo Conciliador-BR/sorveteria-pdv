@@ -9,7 +9,7 @@ import type { EstadoFormulario } from "@/lib/formulario";
 import { useEnvioSemReset } from "@/lib/useEnvioSemReset";
 import { salvarItemFicha } from "../actions-ficha";
 import type { InsumoLista } from "../queries";
-import { rotuloUnidade } from "../regras";
+import { naUnidadeDaReceita, rotuloUnidade } from "../regras";
 
 // Põe um insumo na receita. Se ele já estiver lá, troca a quantidade.
 export function ItemFichaForm({ produtoId, insumos }: { produtoId: string; insumos: InsumoLista[] }) {
@@ -28,11 +28,19 @@ export function ItemFichaForm({ produtoId, insumos }: { produtoId: string; insum
           </option>
           {insumos.map((insumo) => (
             <option key={insumo.id} value={insumo.id}>
-              {insumo.nome} ({rotuloUnidade(insumo.unidade)})
+              {insumo.nome} ({rotuloUnidade(naUnidadeDaReceita(insumo).unidade)})
             </option>
           ))}
         </Selecao>
-        <Campo name="quantidade" rotulo="Quantidade na receita" inputMode="numeric" autoComplete="off" required erro={erro.quantidade} />
+        <Campo
+          name="quantidade"
+          rotulo="Quantidade na receita"
+          inputMode="numeric"
+          autoComplete="off"
+          required
+          dica="Na medida entre parênteses. Comprado em kg entra em gramas (300 g → 300); em litros, entra em ml (250 ml → 250)."
+          erro={erro.quantidade}
+        />
       </div>
       <Button type="submit" variante="secundario" className="self-start" carregando={enviando} textoCarregando="Salvando…">
         Pôr na ficha

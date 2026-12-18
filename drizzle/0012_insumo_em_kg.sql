@@ -1,0 +1,1 @@
+ALTER TYPE "public"."unidade_insumo" ADD VALUE 'kg' BEFORE 'ml';

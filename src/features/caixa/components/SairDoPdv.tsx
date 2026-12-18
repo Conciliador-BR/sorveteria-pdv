@@ -38,7 +38,7 @@ export function SairDoPdv({ podeSairSemFechar }: SairDoPdvProps) {
     <>
       <Button
         variante="fantasma"
-        className="px-3 text-superficie hover:bg-superficie/10 focus-visible:outline-acento"
+        className="px-3 text-texto-suave hover:bg-perigo-suave hover:text-perigo"
         aria-haspopup="dialog"
         aria-keyshortcuts="Escape"
         onClick={() => {
@@ -47,7 +47,7 @@ export function SairDoPdv({ podeSairSemFechar }: SairDoPdvProps) {
         }}
       >
         <LogOut aria-hidden="true" className="size-5" />
-        Sair <kbd className="hidden rounded-campo border border-superficie/40 px-1.5 text-xs font-medium sm:inline">Esc</kbd>
+        Sair <kbd className="hidden rounded-md border border-borda bg-fundo px-1.5 text-xs font-medium text-texto-suave sm:inline">Esc</kbd>
       </Button>
       <dialog
         ref={dialogo}
@@ -57,7 +57,7 @@ export function SairDoPdv({ podeSairSemFechar }: SairDoPdvProps) {
         onClick={(evento) => {
           if (evento.target === evento.currentTarget) fechar();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-modal bg-superficie p-0 text-texto shadow-elevada backdrop:bg-tinta/60 backdrop:backdrop-blur-sm"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-modal bg-superficie p-0 text-texto shadow-elevada backdrop:bg-tinta/60 backdrop:backdrop-blur-sm open:motion-safe:animate-abrir"
       >
         <div className="flex flex-col gap-4 p-6">
           <h2 id="titulo-sair-pdv" className="text-2xl font-bold">

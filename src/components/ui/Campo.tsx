@@ -7,12 +7,15 @@ type CampoProps = ComponentProps<"input"> & {
   erro?: string;
   /** Texto de ajuda abaixo do campo. */
   dica?: string;
+  /** Rótulo só para leitor de tela, quando a tela já deixa claro o que digitar (ex.: busca do caixa). */
+  rotuloOculto?: boolean;
 };
 
 export function Campo({
   rotulo,
   erro,
   dica,
+  rotuloOculto = false,
   id,
   className,
   "aria-describedby": descritoPorExterno,
@@ -28,7 +31,7 @@ export function Campo({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={idCampo} className="text-sm font-semibold">
+      <label htmlFor={idCampo} className={rotuloOculto ? "sr-only" : "text-sm font-semibold"}>
         {rotulo}
       </label>
       <input
@@ -36,7 +39,7 @@ export function Campo({
         aria-invalid={invalido}
         aria-describedby={descritoPor}
         className={cn(
-          "min-h-12 w-full rounded-campo border-2 border-borda-forte bg-superficie px-3.5 text-base text-texto shadow-suave focus-visible:border-primaria focus-visible:shadow-[0_0_0_4px_rgb(14_124_155/0.15)]",
+          "min-h-12 w-full rounded-campo border border-borda-forte bg-superficie px-3.5 text-base text-texto shadow-suave focus-visible:border-primaria focus-visible:shadow-[0_0_0_4px_rgb(14_124_155/0.15)]",
           "transition-colors placeholder:text-texto-suave hover:border-texto-suave",
           "aria-invalid:border-perigo",
           className,

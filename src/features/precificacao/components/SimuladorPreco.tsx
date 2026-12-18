@@ -9,6 +9,7 @@ import { formatarReais } from "@/lib/dinheiro";
 import type { EstadoFormulario } from "@/lib/formulario";
 import { salvarProdutoPrecificacao } from "../actions-ficha";
 import {
+  composicaoDoPreco,
   custoDaFicha,
   formatarPercentual,
   lerPercentual,
@@ -18,6 +19,7 @@ import {
   PRECO_MAXIMO_CENTAVOS,
   precoSugerido,
   type ItemFicha,
+  type PartesDespesas,
   type TipoVenda,
 } from "../regras";
 
@@ -28,20 +30,31 @@ type SimuladorPrecoProps = {
   margemPropria: number | null;
   margemPadrao: number;
   /** Despesas sobre a venda (fixos, imposto, cartão, perdas), em centésimos de ponto. */
-  despesasPercentual: number;
+  despesas: PartesDespesas;
+  /** Há custos fixos, mas sem o faturamento do mês eles não entram no preço. */
+  semFaturamento: boolean;
 };
 
-function Linha({ rotulo, valor, destaque }: { rotulo: string; valor: string; destaque?: boolean }) {
+function Linha({ rotulo, valor, destaque, suave, total }: { rotulo: string; valor: string; destaque?: boolean; suave?: boolean; total?: boolean }) {
+  if (destaque) {
+    return (
+      <div className="flex items-baseline justify-between gap-3 text-2xl">
+        <dt className="font-semibold">{rotulo}</dt>
+        <dd className="font-bold whitespace-nowrap text-primaria-escura tabular-nums">{valor}</dd>
+      </div>
+    );
+  }
   return (
-    <div className={destaque ? "flex items-baseline justify-between gap-3 text-2xl" : "flex justify-between gap-3"}>
-      <dt className={destaque ? "font-semibold" : undefined}>{rotulo}</dt>
-      <dd className={destaque ? "font-bold whitespace-nowrap text-primaria-escura tabular-nums" : "font-semibold whitespace-nowrap tabular-nums"}>{valor}</dd>
+    <div className={`flex justify-between gap-3${suave ? " pl-3 text-sm text-texto-suave" : ""}${total ? " border-t border-borda pt-2" : ""}`}>
+      <dt>{rotulo}</dt>
+      <dd className="font-semibold whitespace-nowrap tabular-nums">{valor}</dd>
     </div>
   );
 }
 
 // Digita a margem e vê o preço na hora; o servidor recalcula tudo antes de gravar.
-export function SimuladorPreco({ produto, itens, rendimentoInicial, margemPropria, margemPadrao, despesasPercentual }: SimuladorPrecoProps) {
+export function SimuladorPreco({ produto, itens, rendimentoInicial, margemPropria, margemPadrao, despesas, semFaturamento }: SimuladorPrecoProps) {
+  const despesasPercentual = despesas.total;
   const [estado, acao, enviando] = useActionState(salvarProdutoPrecificacao, {} as EstadoFormulario);
   const [rendimentoTexto, setRendimentoTexto] = useState(String(rendimentoInicial));
   const [margemTexto, setMargemTexto] = useState(margemPropria === null ? "" : percentualParaCampo(margemPropria));
@@ -53,8 +66,8 @@ export function SimuladorPreco({ produto, itens, rendimentoInicial, margemPropri
   const margemDigitada = margemTexto.trim() === "" ? margemPadrao : lerPercentual(margemTexto);
   const custo = custoDaFicha(itens, rendimento, produto.tipoVenda);
   const preco = custo === null || margemDigitada === null ? null : precoSugerido(custo, despesasPercentual, margemDigitada);
-  const lucro = preco === null || custo === null ? null : lucroDoPreco(preco, custo, despesasPercentual);
   const atual = custo === null ? null : lucroDoPreco(produto.precoCentavos, custo, despesasPercentual);
+  const composicao = preco === null || custo === null ? null : composicaoDoPreco(preco, custo, despesas);
 
   let aviso = "";
   if (custo === null) aviso = itens.length === 0 ? "Monte a ficha técnica acima para calcular o preço." : "Informe quanto a receita rende.";
@@ -98,8 +111,25 @@ export function SimuladorPreco({ produto, itens, rendimentoInicial, margemPropri
         ) : (
           <dl className="flex flex-col gap-2">
             <Linha rotulo={`Custo dos insumos por ${medida}`} valor={formatarReais(Math.round(custo ?? 0))} />
+            {composicao ? (
+              <>
+                <Linha
+                  suave
+                  rotulo={
+                    semFaturamento
+                      ? "Custos fixos e máquinas: falta o faturamento do mês na aba “Impostos e margem”"
+                      : `Custos fixos e máquinas (${formatarPercentual(Math.round(despesas.fixo))})`
+                  }
+                  valor={formatarReais(composicao.fixo)}
+                />
+                <Linha suave rotulo={`Imposto (${formatarPercentual(Math.round(despesas.imposto))})`} valor={formatarReais(composicao.imposto)} />
+                <Linha suave rotulo={`Taxa de cartão (${formatarPercentual(Math.round(despesas.cartao))})`} valor={formatarReais(composicao.cartao)} />
+                <Linha suave rotulo={`Perdas (${formatarPercentual(Math.round(despesas.perdas))})`} valor={formatarReais(composicao.perdas)} />
+                <Linha total rotulo={`Custo total por ${medida}`} valor={formatarReais(composicao.custoTotal)} />
+                <Linha rotulo={`Lucro (${formatarPercentual(margemDigitada ?? 0)})`} valor={formatarReais(composicao.lucro)} />
+              </>
+            ) : null}
             <Linha rotulo={`Preço sugerido por ${medida}`} valor={formatarReais(preco ?? 0)} destaque />
-            <Linha rotulo="Lucro por venda" valor={`${formatarReais(lucro?.lucroCentavos ?? 0)} (${formatarPercentual(margemDigitada ?? 0)})`} />
             <Linha rotulo="Markup equivalente (sobre o custo)" valor={formatarPercentual(markupPercentual(preco ?? 0, Math.round(custo ?? 0)))} />
           </dl>
         )}

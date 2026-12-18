@@ -1,6 +1,8 @@
+import { ClipboardPen } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
+import { TituloCartao } from "@/components/ui/TituloCartao";
 import { exigirPermissao } from "@/features/auth/sessao";
 import { LancamentoForm } from "@/features/estoque/components/LancamentoForm";
 import { ListaMovimentos } from "@/features/estoque/components/ListaMovimentos";
@@ -26,9 +28,9 @@ export default async function EstoquePage() {
         </section>
         <section aria-labelledby="titulo-lancamento">
           <Card className="flex flex-col gap-4">
-            <h2 id="titulo-lancamento" className="text-xl font-semibold">
-              Novo lançamento
-            </h2>
+            <TituloCartao id="titulo-lancamento" icone={ClipboardPen}>
+                Novo lançamento
+              </TituloCartao>
             <LancamentoForm produtos={saldos} />
           </Card>
         </section>

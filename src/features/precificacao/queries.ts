@@ -12,7 +12,7 @@ import {
   produtos,
   vendas,
 } from "@/db/schema";
-import { custoDaFicha, depreciacaoMensal, rendimentoPadrao, type Parametros } from "./regras";
+import { custoDaFicha, depreciacaoMensal, naUnidadeDaReceita, rendimentoPadrao, type Parametros } from "./regras";
 
 const LIMITE = 300;
 
@@ -134,8 +134,9 @@ export async function listarProdutosParaPrecificar() {
     .limit(LIMITE);
 }
 
+// Quantidade e embalagem já na unidade da receita (kg vira g, litro vira ml).
 export async function listarItensFicha() {
-  return getDb()
+  const itens = await getDb()
     .select({
       id: fichaTecnicaItens.id,
       produtoId: fichaTecnicaItens.produtoId,
@@ -150,6 +151,7 @@ export async function listarItensFicha() {
     .innerJoin(insumos, eq(insumos.id, fichaTecnicaItens.insumoId))
     .orderBy(asc(insumos.nome))
     .limit(LIMITE * 20);
+  return itens.map(naUnidadeDaReceita);
 }
 
 // Custo dos insumos por unidade (ou por kg) de cada produto com ficha técnica, em centavos inteiros.

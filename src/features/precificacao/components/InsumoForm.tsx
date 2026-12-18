@@ -24,7 +24,9 @@ export function InsumoForm({ insumo }: { insumo?: InsumoLista }) {
       <Campo name="nome" rotulo="Nome" defaultValue={insumo?.nome} maxLength={60} autoComplete="off" required dica="Ex.: Leite integral, Base de chocolate, Casquinha." erro={erro.nome} />
       <Selecao name="unidade" rotulo="Medida usada na receita" defaultValue={insumo?.unidade ?? "g"} erro={erro.unidade}>
         <option value="g">Gramas (g)</option>
+        <option value="kg">Quilos (kg)</option>
         <option value="ml">Mililitros (ml)</option>
+        <option value="l">Litros (l)</option>
         <option value="un">Unidades</option>
       </Selecao>
       <Campo

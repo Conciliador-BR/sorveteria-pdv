@@ -1,6 +1,8 @@
+import { CreditCard, ReceiptText, Store } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
+import { TituloCartao } from "@/components/ui/TituloCartao";
 import { exigirDono } from "@/features/auth/sessao";
 import { DadosFiscaisForm } from "@/features/configuracoes/components/DadosFiscaisForm";
 import { ListaBandeiras } from "@/features/configuracoes/components/ListaBandeiras";
@@ -27,25 +29,25 @@ export default async function ConfiguracoesPage() {
         <div className="flex flex-col gap-6">
           <section aria-labelledby="titulo-nome-loja">
             <Card className="flex flex-col gap-4">
-              <h2 id="titulo-nome-loja" className="text-xl font-semibold">
+              <TituloCartao id="titulo-nome-loja" icone={Store} tom="acento">
                 Nome da loja
-              </h2>
+              </TituloCartao>
               <NomeLojaForm nomeSalvo={nomeSalvo} />
             </Card>
           </section>
           <section aria-labelledby="titulo-nota-fiscal">
             <Card className="flex flex-col gap-4">
-              <h2 id="titulo-nota-fiscal" className="text-xl font-semibold">
+              <TituloCartao id="titulo-nota-fiscal" icone={ReceiptText}>
                 Nota fiscal (NFC-e)
-              </h2>
+              </TituloCartao>
               <DadosFiscaisForm dados={fiscal} />
             </Card>
           </section>
           <section aria-labelledby="titulo-nova-bandeira">
             <Card className="flex flex-col gap-4">
-              <h2 id="titulo-nova-bandeira" className="text-xl font-semibold">
+              <TituloCartao id="titulo-nova-bandeira" icone={CreditCard} tom="secundaria">
                 Nova bandeira
-              </h2>
+              </TituloCartao>
               <NovaBandeiraForm />
             </Card>
           </section>
