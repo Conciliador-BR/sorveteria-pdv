@@ -19,10 +19,9 @@ export default async function VenderPage() {
     <>
       {/* PDV sem cabeçalho de página: o título fica só para leitores de tela. */}
       <h1 className="sr-only">Vender e comandas</h1>
-      <PainelComandas comandas={comandas} podeAbrir />
-      {/* Sem título visível: produtos, carrinho e pagamento já têm os próprios títulos. */}
+      {/* Sem título visível: comandas, produtos, carrinho e pagamento já têm os próprios títulos. */}
       <section aria-label="Venda no balcão" className="md:min-h-0 md:flex-1">
-        <PdvBalcao produtos={produtos} bandeiras={bandeiras} />
+        <PdvBalcao produtos={produtos} bandeiras={bandeiras} comandas={<PainelComandas comandas={comandas} podeAbrir />} />
       </section>
     </>
   );

@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
+import { LinhaExpansivel } from "@/components/ui/LinhaExpansivel";
 import { formatarReais } from "@/lib/dinheiro";
 import type { ProdutoLista } from "../queries";
 import { FotoProduto } from "./FotoProduto";
@@ -10,29 +10,36 @@ type ItemProdutoProps = {
   categorias: { id: string; nome: string; ativo: boolean }[];
 };
 
-// Linha do produto; abre o formulário de edição no próprio cartão.
+// Linha do produto no cartão da categoria; abre o formulário de edição na própria linha.
 export function ItemProduto({ produto, categorias }: ItemProdutoProps) {
   const porPeso = produto.tipoVenda === "peso";
   return (
-    <Card className="p-4">
-      <details>
-        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1">
-          <FotoProduto produto={produto} className="size-12 shrink-0 rounded-campo" />
-          <span className="font-semibold">{produto.nome}</span>
-          <span className="font-semibold text-primaria-escura tabular-nums">
-            {formatarReais(produto.precoCentavos)}
-            {porPeso ? "/kg" : null}
+    <LinhaExpansivel
+      resumo={
+        <>
+          <FotoProduto
+            produto={produto}
+            iniciaisDe={produto.nome}
+            grupo={produto.categoria ?? "Sem categoria"}
+            className="size-12 shrink-0 rounded-campo text-base ring-1 ring-borda"
+          />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="font-semibold">{produto.nome}</span>
+            <span className="flex flex-wrap items-center gap-1.5">
+              <Badge tom="neutro">{porPeso ? "Por peso" : "Unidade"}</Badge>
+              {produto.codigo ? <span className="text-xs text-texto-suave">Cód. {produto.codigo}</span> : null}
+              {produto.ativo ? null : <Badge tom="perigo">Inativo</Badge>}
+              {produto.baixaAutomatica ? <Badge tom="primaria">Baixa automática</Badge> : null}
+            </span>
           </span>
-          <Badge tom="neutro">{porPeso ? "Por peso" : "Unidade"}</Badge>
-          {produto.codigo ? <span className="text-sm text-texto-suave">Cód. {produto.codigo}</span> : null}
-          {produto.ativo ? <Badge tom="sucesso">Ativo</Badge> : <Badge tom="perigo">Inativo</Badge>}
-          {produto.baixaAutomatica ? <Badge tom="primaria">Baixa automática</Badge> : null}
-          <span className="ml-auto text-sm font-semibold text-primaria-escura">Editar</span>
-        </summary>
-        <div className="pt-4">
-          <ProdutoForm produto={produto} categorias={categorias} />
-        </div>
-      </details>
-    </Card>
+          <span className="font-bold text-primaria-escura tabular-nums">
+            {formatarReais(produto.precoCentavos)}
+            {porPeso ? <span className="text-sm font-semibold text-texto-suave">/kg</span> : null}
+          </span>
+        </>
+      }
+    >
+      <ProdutoForm produto={produto} categorias={categorias} />
+    </LinhaExpansivel>
   );
 }

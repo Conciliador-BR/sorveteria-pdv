@@ -14,7 +14,7 @@ type PdvShellProps = {
   children: ReactNode;
 };
 
-// Modo caixa: tela cheia só de venda, sem menu nem configurações. Uma barra azul-noite fina no topo.
+// Modo caixa: tela cheia só de venda, sem menu nem configurações. Barra branca fina no topo, com a situação do caixa.
 // A partir do tablet a moldura ocupa exatamente a tela: o conteúdo rola por dentro, e a venda cabe sem rolar a página.
 export function PdvShell({ nomeLoja, operador, situacao, abas, sair, children }: PdvShellProps) {
   return (
@@ -26,11 +26,14 @@ export function PdvShell({ nomeLoja, operador, situacao, abas, sair, children }:
         Pular para o conteúdo
       </a>
 
-      <header className="sticky top-0 z-10 shrink-0 bg-tinta text-superficie shadow-elevada">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 md:flex-nowrap lg:px-6">
-          <Marca nome={nomeLoja} fundo="escuro" className="text-base" />
-          <p className="flex min-w-0 items-center gap-2 rounded-full bg-superficie/10 px-3 py-1 text-sm">
-            <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-sucesso" />
+      {/* Não é fixa: no celular a barra rola junto e libera a tela; do tablet para cima a moldura já não rola. */}
+      <header className="shrink-0 border-b border-borda bg-superficie">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:gap-x-4 md:flex-nowrap lg:px-6">
+          {/* Abaixo de 1280 px só o ícone fica visível; o nome continua para o leitor de tela. */}
+          <Marca nome={nomeLoja} className="text-base max-xl:[&>span:last-child]:sr-only [&>span:first-child]:size-9" />
+          {/* No celular a situação desce para a segunda linha, inteira; logo e abas ficam juntos em cima. */}
+          <p className="flex min-w-0 items-center gap-2 rounded-full bg-sucesso-suave px-3 py-1.5 text-sm text-sucesso-escuro max-md:order-last max-md:w-full">
+            <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-sucesso ring-4 ring-sucesso/25" />
             <span className="min-w-0 md:truncate">
               {situacao} · <span className="font-semibold">{operador}</span>
             </span>
@@ -42,7 +45,8 @@ export function PdvShell({ nomeLoja, operador, situacao, abas, sair, children }:
         </div>
       </header>
 
-      <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col gap-4 p-3 outline-none md:min-h-0 md:overflow-y-auto md:p-4 lg:px-6">
+      {/* Cada bloco novo da página (esqueleto ou conteúdo que chegou) entra com um fade curto. */}
+      <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col gap-4 p-3 outline-none motion-safe:*:animate-aparecer md:min-h-0 md:overflow-y-auto md:p-4 lg:px-6">
         {children}
       </main>
     </div>

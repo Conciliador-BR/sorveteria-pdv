@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ListaMenu } from "./ListaMenu";
 import { Marca } from "./Marca";
 
-// Gaveta do celular/tablet em <dialog> nativo: prende o foco, fecha com Esc e devolve o foco ao botão.
+// Gaveta clara do celular/tablet em <dialog> nativo: desliza da esquerda, prende o foco, fecha com Esc e devolve o foco ao botão.
 export function MenuCelular({ itens, nomeLoja }: { itens: ItemMenu[]; nomeLoja: string }) {
   const gaveta = useRef<HTMLDialogElement>(null);
   const fechar = () => gaveta.current?.close();
@@ -30,14 +30,14 @@ export function MenuCelular({ itens, nomeLoja }: { itens: ItemMenu[]; nomeLoja: 
         onClick={(evento) => {
           if (evento.target === evento.currentTarget) fechar();
         }}
-        className="m-0 h-dvh max-h-dvh w-72 max-w-[85vw] bg-tinta p-0 text-superficie shadow-elevada backdrop:bg-tinta/50 backdrop:backdrop-blur-sm"
+        className="m-0 h-dvh max-h-dvh w-72 max-w-[85vw] bg-superficie p-0 text-texto shadow-elevada backdrop:bg-tinta/50 backdrop:backdrop-blur-sm open:motion-safe:animate-gaveta"
       >
         <div className="flex h-full flex-col gap-4 p-4">
           <div className="flex items-center justify-between gap-2">
-            <Marca nome={nomeLoja} fundo="escuro" />
+            <Marca nome={nomeLoja} />
             <Button
               variante="fantasma"
-              className="px-3 text-superficie hover:bg-superficie/10 focus-visible:outline-acento"
+              className="px-3"
               aria-label="Fechar menu"
               onClick={fechar}
             >

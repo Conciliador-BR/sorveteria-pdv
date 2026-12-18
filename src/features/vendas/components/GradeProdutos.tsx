@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { PackageOpen, Search } from "lucide-react";
 import { useState, type Ref } from "react";
 import { Campo } from "@/components/ui/Campo";
 import { FotoProduto } from "@/features/produtos/components/FotoProduto";
@@ -11,6 +11,8 @@ import type { ProdutoParaVenda } from "../queries";
 type GradeProdutosProps = {
   produtos: ProdutoParaVenda[];
   aoEscolher: (produto: ProdutoParaVenda) => void;
+  /** Quantas unidades (ou copos, no produto por peso) de cada produto já estão no cupom, pelo id. */
+  noCupom?: ReadonlyMap<string, number>;
   /** Para a tela devolver o foco à busca (ex.: "Nova venda"). */
   refBusca?: Ref<HTMLInputElement>;
 };
@@ -20,11 +22,13 @@ const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, 
 const SEM_CATEGORIA = "Sem categoria";
 const categoriaDe = (produto: ProdutoParaVenda) => produto.categoria ?? SEM_CATEGORIA;
 
-export function GradeProdutos({ produtos, aoEscolher, refBusca }: GradeProdutosProps) {
+export function GradeProdutos({ produtos, aoEscolher, noCupom, refBusca }: GradeProdutosProps) {
   const [busca, setBusca] = useState("");
   // Abas de categoria como no caixa de supermercado; a busca sempre procura em todas.
   const [categoria, setCategoria] = useState<string | null>(null);
-  const categorias = [...new Set(produtos.map(categoriaDe))];
+  const contagem = new Map<string, number>();
+  for (const produto of produtos) contagem.set(categoriaDe(produto), (contagem.get(categoriaDe(produto)) ?? 0) + 1);
+  const categorias = [...contagem.keys()];
   const termo = normalizar(busca);
   const filtrados = termo
     ? produtos.filter((produto) => normalizar(produto.nome).includes(termo) || normalizar(produto.codigo ?? "") === termo)
@@ -38,7 +42,7 @@ export function GradeProdutos({ produtos, aoEscolher, refBusca }: GradeProdutosP
   }
 
   return (
-    <section aria-labelledby="titulo-produtos" className="flex min-w-0 flex-col gap-4 md:h-full">
+    <section aria-labelledby="titulo-produtos" className="flex min-w-0 flex-col gap-3 md:min-h-0 md:flex-1">
       <h2 id="titulo-produtos" className="sr-only">
         Produtos
       </h2>
@@ -46,6 +50,7 @@ export function GradeProdutos({ produtos, aoEscolher, refBusca }: GradeProdutosP
         <Campo
           ref={refBusca}
           rotulo="Buscar produto"
+          rotuloOculto
           type="search"
           value={busca}
           onChange={(evento) => setBusca(evento.target.value)}
@@ -57,16 +62,24 @@ export function GradeProdutos({ produtos, aoEscolher, refBusca }: GradeProdutosP
             const escolhido = exato ?? (filtrados.length === 1 ? filtrados[0] : undefined);
             if (escolhido) escolher(escolhido);
           }}
-          placeholder="Nome ou código"
+          placeholder="Buscar pelo nome ou código…"
           autoComplete="off"
-          dica="Enter lança o produto quando só um aparece. F2 volta para cá."
-          className="pl-10"
+          aria-keyshortcuts="F2"
+          className="min-h-13 rounded-botao border pr-14 pl-12"
         />
-        <Search aria-hidden="true" className="pointer-events-none absolute top-10 left-3 size-5 text-texto-suave" />
+        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-texto-suave" />
+        {busca ? null : (
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-borda bg-fundo px-1.5 py-0.5 text-xs font-semibold text-texto-suave md:block"
+          >
+            F2
+          </kbd>
+        )}
       </div>
 
       {categorias.length > 1 ? (
-        <div role="group" aria-label="Categorias" className="-m-1 flex gap-2 overflow-x-auto p-1">
+        <div role="group" aria-label="Categorias" className="-m-1 flex shrink-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none]">
           {[null, ...categorias].map((nome) => {
             const ativa = !termo && categoria === nome;
             return (
@@ -79,55 +92,77 @@ export function GradeProdutos({ produtos, aoEscolher, refBusca }: GradeProdutosP
                   setBusca("");
                 }}
                 className={cn(
-                  "min-h-12 shrink-0 rounded-full border-2 px-4 font-semibold transition-colors",
-                  ativa ? "border-primaria-escura bg-primaria-escura text-superficie" : "border-borda bg-superficie text-texto hover:border-primaria/60",
+                  "flex min-h-12 shrink-0 items-center gap-2 rounded-full px-4 font-semibold transition active:scale-[0.97]",
+                  ativa ? "bg-tinta text-superficie shadow-suave" : "bg-superficie text-texto ring-1 ring-borda hover:ring-borda-forte",
                 )}
               >
                 {nome ?? "Todos"}
+                <span className={cn("text-xs tabular-nums", ativa ? "text-superficie/75" : "text-texto-suave")}>
+                  {nome ? contagem.get(nome) : produtos.length}
+                </span>
               </button>
             );
           })}
         </div>
       ) : null}
 
-      {produtos.length === 0 ? (
-        <p className="rounded-card border border-borda bg-superficie p-6 text-texto-suave">
-          Nenhum produto ativo. Peça a quem gerencia produtos para cadastrar.
-        </p>
-      ) : filtrados.length === 0 ? (
-        <p role="status" className="rounded-card border border-borda bg-superficie p-6 text-texto-suave">
-          Nenhum produto encontrado para “{busca}”.
-        </p>
+      {produtos.length === 0 || filtrados.length === 0 ? (
+        <div
+          role={produtos.length === 0 ? undefined : "status"}
+          className="grid flex-1 place-items-center content-center gap-2 rounded-card border-2 border-dashed border-borda p-8 text-center text-texto-suave"
+        >
+          <PackageOpen aria-hidden="true" className="size-10 text-borda-forte" />
+          <p>{produtos.length === 0 ? "Nenhum produto ativo. Peça a quem gerencia produtos para cadastrar." : `Nenhum produto encontrado para “${busca}”.`}</p>
+        </div>
       ) : (
         // Com altura definida (PDV do balcão), só a grade rola: busca e categorias ficam paradas no topo.
         // Folga interna para o contorno de foco dos cartões não ser cortado pela rolagem.
         <ul
           aria-label={termo ? "Resultado da busca" : (categoria ?? "Todos os produtos")}
-          className="-m-1.5 grid min-h-0 flex-1 auto-rows-max grid-cols-2 gap-3 overflow-y-auto p-1.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+          className="-m-1.5 grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 overflow-y-auto overscroll-contain p-1.5"
         >
-          {filtrados.map((produto) => (
-            <li key={produto.id}>
-              <button
-                type="button"
-                onClick={() => escolher(produto)}
-                className="group flex h-full w-full flex-col overflow-hidden rounded-card border border-borda bg-superficie text-left shadow-suave transition-all duration-150 hover:-translate-y-0.5 hover:border-primaria/50 hover:shadow-elevada active:scale-[0.98]"
-              >
-                <FotoProduto produto={produto} />
-                <span className="flex flex-1 flex-col justify-between gap-2 p-3">
-                  <span className="font-semibold leading-snug">{produto.nome}</span>
-                  <span className="self-start rounded-full bg-primaria-suave px-2.5 py-0.5 text-sm font-bold text-primaria-escura tabular-nums">
-                    {formatarReais(produto.precoCentavos)}
-                    {produto.tipoVenda === "peso" ? (
-                      <>
-                        <span aria-hidden="true">/kg</span>
-                        <span className="sr-only"> o quilo, por peso</span>
-                      </>
-                    ) : null}
+          {filtrados.map((produto) => {
+            const quantidade = noCupom?.get(produto.id) ?? 0;
+            return (
+              <li key={produto.id}>
+                <button
+                  type="button"
+                  onClick={() => escolher(produto)}
+                  className={cn(
+                    "group relative flex h-full w-full flex-col overflow-hidden rounded-card bg-superficie text-left shadow-suave ring-1 transition duration-150",
+                    "hover:-translate-y-0.5 hover:shadow-elevada active:translate-y-0 active:scale-[0.97]",
+                    quantidade ? "ring-2 ring-secundaria" : "ring-borda hover:ring-primaria/50",
+                  )}
+                >
+                  <FotoProduto produto={produto} iniciaisDe={produto.nome} grupo={categoriaDe(produto)} className="aspect-video xl:aspect-[3/2]" />
+                  <span className="flex flex-1 flex-col justify-between gap-1.5 p-3">
+                    <span className="line-clamp-2 leading-snug font-semibold">{produto.nome}</span>
+                    <span className="text-base font-bold text-primaria-escura tabular-nums">
+                      {formatarReais(produto.precoCentavos)}
+                      {produto.tipoVenda === "peso" ? (
+                        <>
+                          <span aria-hidden="true" className="text-sm font-semibold text-texto-suave">
+                            /kg
+                          </span>
+                          <span className="sr-only"> o quilo, por peso</span>
+                        </>
+                      ) : null}
+                    </span>
                   </span>
-                </span>
-              </button>
-            </li>
-          ))}
+                  {quantidade ? (
+                    // A key refaz o "salto" do selo a cada unidade lançada.
+                    <span
+                      key={quantidade}
+                      className="absolute top-2 right-2 grid h-8 min-w-8 place-items-center rounded-full bg-secundaria px-2 text-sm font-bold text-superficie tabular-nums shadow-brilho-secundaria motion-safe:animate-saltar"
+                    >
+                      {quantidade}
+                      <span className="sr-only"> no cupom</span>
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

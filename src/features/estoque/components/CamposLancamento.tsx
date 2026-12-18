@@ -62,7 +62,7 @@ export function CamposLancamento({ produtos, erros }: CamposLancamentoProps) {
           {tipos.map((opcao) => (
             <label
               key={opcao.valor}
-              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-campo border-2 border-borda-forte px-3 font-medium has-checked:border-primaria has-checked:bg-primaria-suave has-checked:text-primaria-escura"
+              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-campo border border-borda-forte px-3 font-medium transition-colors hover:bg-fundo has-checked:border-primaria has-checked:bg-primaria-suave has-checked:text-primaria-escura has-checked:ring-1 has-checked:ring-primaria"
             >
               <input
                 type="radio"
