@@ -19,14 +19,15 @@
 | `typecheck` | `tsc --noEmit` | `next typegen && tsc --noEmit` | O layout gerado usa o tipo global `LayoutProps`, criado pelo `next typegen`; documentação local em `node_modules/next/dist/docs/01-app/03-api-reference/06-cli/next.md` |
 | Skills | `.agents/skills/` + links | Cópias em `.claude/skills/` | Com um só cliente (`--agent claude-code`), a CLI `skills` copiou direto para o diretório do Claude Code |
 | `public/` | — | Removida com os SVGs de exemplo | Sem uso; assets do produto entram com o design |
+| Atualização do Next.js (17/12/2026) | — | `next`, `@next/env` e `eslint-config-next` de 16.4.2 para 16.4.6 | `pnpm audit --prod` apontava 7 advisories moderadas do `next` (≥16.0.0 ≤16.4.4, corrigidas em ≥16.4.5: GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf), e o `next build` e o `next dev` eram interrompidos (`SecurityFatalError`, saída com erro) a cada execução alternada por aviso de versão vulnerável. 16.4.6 (09/11/2026) é a última da linha 16.4 e tem mais de 2 semanas; a 16.5.x (`latest` = 16.5.3) muda a versão intermediária e fica para decisão do dono. Fonte: `npm view next time`, 17/12/2026 |
 
 ## Componentes
 
 | Componente | Ação e motivo | Escopo | Estado e evidência |
 |---|---|---|---|
-| Next 16.4.2, React 19.3.0, TypeScript 5.9.3, Tailwind 4.3.3, ESLint 9.39.5 | Scaffold oficial | Projeto | Validado (build abaixo) |
+| Next 16.4.6 (16.4.2 no scaffold), React 19.3.0, TypeScript 5.9.3, Tailwind 4.3.3, ESLint 9.39.5 | Scaffold oficial | Projeto | Validado (build abaixo) |
 | drizzle-orm 0.45.4, pg 8.23.1, server-only, zod 4.6.7, pino 10.4.0, clsx, tailwind-merge 3.7.0 | Núcleo do toolkit | Projeto | Validado |
-| drizzle-kit 0.31.11, @types/pg, @next/env 16.4.2, vitest 5.0.5, eslint-plugin-drizzle 0.2.3, @types/node 24 | Núcleo do toolkit | Projeto | Validado |
+| drizzle-kit 0.31.11, @types/pg, @next/env 16.4.6, vitest 5.0.5, eslint-plugin-drizzle 0.2.3, @types/node 24 | Núcleo do toolkit | Projeto | Validado |
 | `templates/next/` (env, logger, utils, db e testes) | Copiado sem o sufixo `.example` | Projeto | Validado (testes) |
 | ESLint perfil completo + `eslint-rules/` + self-check | `next-app.config.mjs.example` | Projeto | Validado |
 | Skills Vercel (sem o `Archive.zip` da `deploy-to-vercel`, binário duplicado fora do `skills-lock.json`): `vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines`, `writing-guidelines`, `vercel-react-view-transitions`, `vercel-optimize`, `deploy-to-vercel`, `vercel-cli-with-tokens`, `find-skills` | `npx skills@latest add … --agent claude-code` | Projeto | Arquivos presentes e `skills-lock.json` gerado; descoberta em sessão nova pendente |
@@ -59,6 +60,7 @@ PRODUCT.md, README.md, AGENTS.md (com o bloco de regras gerado pelo Next preserv
 | Aplicação respondendo em porta local | Validado | `pnpm start -p 3217` respondeu HTTP 200 com a página provisória; processo encerrado |
 | Migrations `0000_funcionarios` e `0001_usuario_formato_e_restrict` no `sorveteria-dev` | Validado | Aplicadas pelo conector em 16/10/2026 e registradas em `drizzle.__drizzle_migrations`; advisor de segurança só aponta "RLS sem políticas" (INFO), que é o bloqueio intencional da Data API |
 | `pnpm test:e2e` (nuvem, 18/10/2026) | Validado parcialmente | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`: 2 aprovados (apresentação no tablet e no desktop), 34 pulados por falta de `DATABASE_URL`, `SUPABASE_*` e `E2E_*`. Com valores fictícios de `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY` só no comando, os 10 testes de `e2e/publico.spec.ts` passaram. `pnpm dev` encerrado pelo Playwright ao fim |
+| Next 16.4.6 (17/12/2026) | Validado | `pnpm check` sem erros (28 arquivos, 192 testes; build sem o aviso de versão vulnerável); `next dev` sobe normalmente; E2E `publico` e `permissoes` com Edge (`PW_CHROMIUM_PATH`): 14 aprovados, 18 pulados por falta de `E2E_FUNCIONARIO_*`. `pnpm audit --prod`: restam 2 advisories moderadas do `semver` (ReDoS ao interpretar faixas de versão; 7.8.5 via `sharp` e 6.3.1 via `styled-jsx` > `@babel/core`, ambos dependências internas do `next`), sem entrada do usuário chegando a elas; somem quando o `next` atualizar essas dependências |
 | Login ponta a ponta | Pendente | Falta o dono criar o primeiro usuário e cadastrar as variáveis de ambiente |
 | Descoberta de skills e agentes | Pendente | Conferir numa sessão nova do Claude Code |
 
