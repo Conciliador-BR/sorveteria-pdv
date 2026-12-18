@@ -10,11 +10,11 @@ type AbasProps<Id extends string> = {
   rotulo: string;
 };
 
-// Abas como links (?aba=…): cada uma é uma página que dá para recarregar e compartilhar.
+// Abas como links (?aba=…): cada uma é uma página que dá para recarregar e compartilhar. Visual de controle segmentado.
 export function Abas<Id extends string>({ caminho, abas, atual, rotulo }: AbasProps<Id>) {
   return (
     <nav aria-label={rotulo} className="-mx-1 overflow-x-auto px-1 pb-1">
-      <ul className="flex min-w-max gap-2">
+      <ul className="flex w-max gap-1 rounded-botao bg-superficie p-1 shadow-suave ring-1 ring-borda">
         {abas.map((aba) => {
           const ativa = aba.id === atual;
           return (
@@ -23,8 +23,8 @@ export function Abas<Id extends string>({ caminho, abas, atual, rotulo }: AbasPr
                 href={`${caminho}?aba=${aba.id}`}
                 aria-current={ativa ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-12 items-center rounded-botao px-4 font-semibold transition-colors",
-                  ativa ? "bg-primaria text-superficie" : "border-2 border-borda bg-superficie text-primaria-escura hover:bg-primaria-suave",
+                  "inline-flex min-h-12 items-center rounded-campo px-4 font-semibold transition-colors",
+                  ativa ? "bg-primaria text-superficie shadow-brilho-primaria" : "text-texto-suave hover:bg-fundo hover:text-texto",
                 )}
               >
                 {aba.rotulo}

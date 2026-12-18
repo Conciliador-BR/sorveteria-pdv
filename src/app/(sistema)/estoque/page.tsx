@@ -1,7 +1,9 @@
+import { ClipboardPen } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Abas } from "@/components/ui/Abas";
 import { Card } from "@/components/ui/Card";
+import { TituloCartao } from "@/components/ui/TituloCartao";
 import { exigirPermissao } from "@/features/auth/sessao";
 import { ABAS, lerAba } from "@/features/estoque/abas";
 import { LancamentoForm } from "@/features/estoque/components/LancamentoForm";
@@ -40,9 +42,9 @@ async function AbaProdutos() {
         </section>
         <section aria-labelledby="titulo-lancamento">
           <Card className="flex flex-col gap-4">
-            <h2 id="titulo-lancamento" className="text-xl font-semibold">
-              Novo lançamento
-            </h2>
+            <TituloCartao id="titulo-lancamento" icone={ClipboardPen}>
+                Novo lançamento
+              </TituloCartao>
             <LancamentoForm produtos={saldos} />
           </Card>
         </section>

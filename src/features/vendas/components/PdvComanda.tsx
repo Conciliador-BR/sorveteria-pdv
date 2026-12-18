@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { Aviso } from "@/components/ui/Aviso";
@@ -7,7 +8,7 @@ import { Button, estiloBotao } from "@/components/ui/Button";
 import type { EstadoFormulario } from "@/lib/formulario";
 import { cobrarComanda, lancarNaComanda, type EstadoVenda } from "../actions";
 import type { BandeirasPorTipo, ProdutoParaVenda } from "../queries";
-import { itensParaEnvio, novoIdVenda } from "../regras";
+import { itensParaEnvio, novoIdVenda, quantidadePorProduto } from "../regras";
 import { useCarrinho } from "../useCarrinho";
 import { useTeclasPdv } from "../useTeclasPdv";
 import { Carrinho } from "./Carrinho";
@@ -89,15 +90,18 @@ export function PdvComanda({ vendaId, totalCentavos, produtos, bandeiras, itensL
   const pendentes = carrinho.linhas.length > 0;
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} refBusca={refBusca} />
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} noCupom={quantidadePorProduto(carrinho.linhas)} refBusca={refBusca} />
       <div className="flex flex-col gap-4">
-        <section aria-labelledby="titulo-itens-comanda" className="flex flex-col gap-3 rounded-card border border-borda bg-superficie p-4 shadow-suave">
-          <h2 id="titulo-itens-comanda" className="text-xl font-semibold">
+        <section aria-labelledby="titulo-itens-comanda" className="flex flex-col gap-3 rounded-card bg-superficie p-4 shadow-suave ring-1 ring-borda">
+          <h2 id="titulo-itens-comanda" className="flex items-center gap-2.5 text-xl">
+            <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-campo bg-acento-suave text-texto">
+              <ClipboardList className="size-5" />
+            </span>
             Itens da comanda
           </h2>
           {itensLancados}
-          <TotalDestaque rotulo="Total da comanda" centavos={totalCentavos} className="border-t border-borda pt-3" />
+          <TotalDestaque rotulo="Total da comanda" centavos={totalCentavos} className="rounded-card bg-fundo px-4 py-3 ring-1 ring-borda" />
           <Button
             ref={refCobrar}
             variante="cobrar"

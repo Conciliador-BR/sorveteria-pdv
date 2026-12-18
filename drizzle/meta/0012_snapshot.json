@@ -1,5 +1,5 @@
 {
-  "id": "c969d14b-1a89-4b46-b640-ab09c2b36f36",
+  "id": "cf26ffa5-5f07-4df8-8d90-bed6b23d4316",
   "prevId": "74417027-62fd-4f7f-8370-7a77a4dd5a8e",
   "version": "7",
   "dialect": "postgresql",
@@ -2240,173 +2240,6 @@
         }
       },
       "isRLSEnabled": true
-    },
-    "public.freezer_itens": {
-      "name": "freezer_itens",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "freezer_id": {
-          "name": "freezer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sabor": {
-          "name": "sabor",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "embalagem": {
-          "name": "embalagem",
-          "type": "embalagem_freezer",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quantidade": {
-          "name": "quantidade",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "atualizado_por": {
-          "name": "atualizado_por",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "atualizado_em": {
-          "name": "atualizado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "freezer_itens_sabor_unico": {
-          "name": "freezer_itens_sabor_unico",
-          "columns": [
-            {
-              "expression": "freezer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(\"sabor\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "embalagem",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "freezer_itens_freezer_id_freezers_id_fk": {
-          "name": "freezer_itens_freezer_id_freezers_id_fk",
-          "tableFrom": "freezer_itens",
-          "tableTo": "freezers",
-          "columnsFrom": [
-            "freezer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "freezer_itens_atualizado_por_funcionarios_id_fk": {
-          "name": "freezer_itens_atualizado_por_funcionarios_id_fk",
-          "tableFrom": "freezer_itens",
-          "tableTo": "funcionarios",
-          "columnsFrom": [
-            "atualizado_por"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "freezer_itens_quantidade_positiva": {
-          "name": "freezer_itens_quantidade_positiva",
-          "value": "\"freezer_itens\".\"quantidade\" >= 0"
-        }
-      },
-      "isRLSEnabled": true
-    },
-    "public.freezers": {
-      "name": "freezers",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "nome": {
-          "name": "nome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "criado_em": {
-          "name": "criado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "freezers_nome_unico": {
-          "name": "freezers_nome_unico",
-          "columns": [
-            {
-              "expression": "lower(\"nome\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": true
     }
   },
   "enums": {
@@ -2531,18 +2364,9 @@
       "schema": "public",
       "values": [
         "g",
+        "kg",
         "ml",
         "un"
-      ]
-    },
-    "public.embalagem_freezer": {
-      "name": "embalagem_freezer",
-      "schema": "public",
-      "values": [
-        "caixa",
-        "pote",
-        "picole",
-        "unidade"
       ]
     }
   },

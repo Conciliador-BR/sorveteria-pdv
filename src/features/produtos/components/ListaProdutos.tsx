@@ -1,3 +1,5 @@
+import { IceCreamCone } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import type { ProdutoLista } from "../queries";
 import { ItemProduto } from "./ItemProduto";
@@ -22,7 +24,10 @@ function agruparPorCategoria(produtos: ProdutoLista[]) {
 export function ListaProdutos({ produtos, categorias }: ListaProdutosProps) {
   if (produtos.length === 0) {
     return (
-      <Card className="flex flex-col gap-2">
+      <Card className="flex flex-col items-center gap-2 border-dashed py-10 text-center">
+        <span aria-hidden="true" className="mb-1 grid size-14 place-items-center rounded-full bg-primaria-suave text-primaria-escura">
+          <IceCreamCone className="size-7" />
+        </span>
         <p className="text-xl font-semibold">Nenhum produto cadastrado ainda</p>
         <p className="text-texto-suave">
           Crie as categorias (por exemplo, Picolés e Sorvete por kg) e depois cadastre o primeiro produto no formulário
@@ -33,15 +38,19 @@ export function ListaProdutos({ produtos, categorias }: ListaProdutosProps) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {agruparPorCategoria(produtos).map(([categoria, itens]) => (
-        <section key={categoria} aria-label={categoria} className="flex flex-col gap-3">
-          <h3 className="text-xl font-semibold">
-            {categoria} <span className="text-base font-normal text-texto-suave">({itens.length})</span>
+        <section key={categoria} aria-label={categoria} className="flex flex-col gap-2">
+          <h3 className="flex items-center gap-2 px-1 text-base">
+            {categoria}
+            <Badge tom="neutro">{itens.length}</Badge>
           </h3>
-          {itens.map((produto) => (
-            <ItemProduto key={produto.id} produto={produto} categorias={categorias} />
-          ))}
+          {/* Um cartão por categoria, com as linhas separadas por divisórias. */}
+          <Card className="overflow-hidden p-0">
+            {itens.map((produto) => (
+              <ItemProduto key={produto.id} produto={produto} categorias={categorias} />
+            ))}
+          </Card>
         </section>
       ))}
     </div>

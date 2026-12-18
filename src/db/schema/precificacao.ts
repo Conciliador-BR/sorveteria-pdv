@@ -4,7 +4,7 @@ import { produtos } from "./produtos";
 
 // Precificação (exclusiva do dono). Percentuais em centésimos de ponto: 3000 = 30%.
 
-export const unidadeInsumo = pgEnum("unidade_insumo", ["g", "ml", "un"]);
+export const unidadeInsumo = pgEnum("unidade_insumo", ["g", "kg", "ml", "l", "un"]);
 // percentual = o dono digita o %; simples = alíquota efetiva pelo anexo e receita de 12 meses; mei = DAS fixo do mês.
 export const regimeImposto = pgEnum("regime_imposto", ["percentual", "simples", "mei"]);
 export const anexoSimples = pgEnum("anexo_simples", ["I", "II"]);

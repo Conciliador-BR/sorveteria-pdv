@@ -36,26 +36,40 @@ export function FormaDinheiro({ restanteCentavos, aoMudar }: FormaDinheiroProps)
         autoFocus={versao === 0}
         erro={falta ? `Faltam ${formatarReais(falta)}. Confira o valor ou pague o resto de outra forma.` : undefined}
       />
-      <div role="group" aria-label="Atalhos de valor recebido" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Atalhos de valor recebido" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {atalhosDeNotas(restanteCentavos).map((valor, indice) => (
           <Button
             key={valor}
             variante="secundario"
+            className="px-3 tabular-nums"
             onClick={() => {
               mudar(valor);
               setVersao((atual) => atual + 1);
             }}
           >
-            {indice === 0 ? `Valor exato (${formatarReais(valor)})` : formatarReais(valor)}
+            {indice === 0 ? (
+              <span className="flex flex-col leading-tight">
+                <span className="text-xs font-medium">Valor exato</span>
+                {formatarReais(valor)}
+              </span>
+            ) : (
+              formatarReais(valor)
+            )}
           </Button>
         ))}
       </div>
       {/* Contêiner ao vivo sempre montado: anuncia troco ou falta assim que o valor recebido é digitado. */}
       <div aria-live="polite" aria-atomic="true">
         {recebido === 0 ? null : falta ? (
-          <TotalDestaque rotulo="Falta" centavos={falta} tom="perigo" aoVivo={false} />
+          <TotalDestaque rotulo="Falta" centavos={falta} tom="perigo" aoVivo={false} className="rounded-card bg-perigo-suave px-4 py-3 ring-1 ring-perigo/40" />
         ) : (
-          <TotalDestaque rotulo="Troco" centavos={troco(recebido, restanteCentavos)} tom="sucesso" aoVivo={false} />
+          <TotalDestaque
+            rotulo="Troco"
+            centavos={troco(recebido, restanteCentavos)}
+            tom="sucesso"
+            aoVivo={false}
+            className="rounded-card bg-sucesso-suave px-4 py-3 ring-1 ring-sucesso motion-safe:animate-entrar"
+          />
         )}
       </div>
     </div>

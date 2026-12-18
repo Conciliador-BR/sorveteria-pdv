@@ -33,7 +33,7 @@ function estaAtivo(caminho: string, href: string) {
   return caminho === href || caminho.startsWith(`${href}/`);
 }
 
-// Menu sobre o azul-noite (lateral e gaveta): foco em manga, que contrasta com o fundo escuro.
+// Menu claro (lateral e gaveta): item atual em azul suave com uma barrinha à esquerda.
 export function ListaMenu({ itens, aoNavegar }: { itens: ItemMenu[]; aoNavegar?: () => void }) {
   const caminho = usePathname();
 
@@ -49,17 +49,16 @@ export function ListaMenu({ itens, aoNavegar }: { itens: ItemMenu[]; aoNavegar?:
               onClick={aoNavegar}
               aria-current={ativo ? "page" : undefined}
               className={cn(
-                "group relative flex min-h-12 items-center gap-3 rounded-botao px-3 font-medium transition-colors focus-visible:outline-acento",
-                ativo
-                  ? "bg-superficie/12 text-superficie"
-                  : "text-superficie/75 hover:bg-superficie/6 hover:text-superficie",
+                "group relative flex min-h-12 items-center gap-3 rounded-botao px-3 font-medium transition-colors",
+                ativo ? "bg-primaria-suave font-semibold text-primaria-escura" : "text-texto-suave hover:bg-fundo hover:text-texto",
               )}
             >
+              {ativo ? <span aria-hidden="true" className="absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primaria" /> : null}
               <span
                 aria-hidden="true"
                 className={cn(
                   "grid size-8 shrink-0 place-items-center rounded-campo transition-colors",
-                  ativo ? "bg-acento text-tinta" : "bg-superficie/6",
+                  ativo ? "bg-primaria text-superficie shadow-brilho-primaria" : "bg-fundo text-texto-suave ring-1 ring-borda group-hover:text-texto",
                 )}
               >
                 <Icone className="size-[1.125rem]" />

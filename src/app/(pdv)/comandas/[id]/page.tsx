@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -25,6 +26,7 @@ export default async function ComandaPage({ params }: PageProps<"/comandas/[id]"
 
   const voltar = (
     <Link href="/vender" className={estiloBotao({ variante: "secundario" })}>
+      <ArrowLeft aria-hidden="true" className="size-5" />
       Vender e comandas
     </Link>
   );

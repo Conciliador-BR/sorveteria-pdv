@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { venderNoBalcao, type EstadoVenda } from "../actions";
 import type { BandeirasPorTipo, ProdutoParaVenda } from "../queries";
-import { itensParaEnvio, novoIdVenda } from "../regras";
+import { itensParaEnvio, novoIdVenda, quantidadePorProduto } from "../regras";
 import { useCarrinho } from "../useCarrinho";
 import { useTeclasPdv } from "../useTeclasPdv";
 import { Carrinho } from "./Carrinho";
@@ -12,9 +12,21 @@ import { ConfirmacaoVenda } from "./ConfirmacaoVenda";
 import { GradeProdutos } from "./GradeProdutos";
 import { PainelPagamento } from "./PainelPagamento";
 
-type PdvBalcaoProps = { produtos: ProdutoParaVenda[]; bandeiras: BandeirasPorTipo };
+type PdvBalcaoProps = {
+  produtos: ProdutoParaVenda[];
+  bandeiras: BandeirasPorTipo;
+  /** Faixa de comandas abertas (renderizada no servidor), acima dos produtos. */
+  comandas?: ReactNode;
+};
 
-export function PdvBalcao({ produtos, bandeiras }: PdvBalcaoProps) {
+const teclas = [
+  ["F2", "Buscar produto"],
+  ["F8", "Cobrar"],
+  ["Enter", "Lançar o produto buscado"],
+  ["Esc", "Sair da tela de vendas"],
+] as const;
+
+export function PdvBalcao({ produtos, bandeiras, comandas }: PdvBalcaoProps) {
   const carrinho = useCarrinho();
   const [etapa, setEtapa] = useState<"itens" | "pagamento">("itens");
   const [estado, acao, enviando] = useActionState(venderNoBalcao, {} as EstadoVenda);
@@ -79,12 +91,15 @@ export function PdvBalcao({ produtos, bandeiras }: PdvBalcaoProps) {
   }
 
   return (
-    // Do tablet para cima: produtos rolam à esquerda e o cupom ocupa a altura toda à direita, com o total sempre à vista.
-    <div className="flex flex-col gap-4 md:h-full">
-      <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]">
-        <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} refBusca={refBusca} />
+    // Do tablet para cima: comandas e produtos à esquerda (só a grade rola) e o cupom na altura toda à direita, com o total sempre à vista.
+    <div className="flex flex-col gap-3 md:h-full">
+      <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="flex min-w-0 flex-col gap-3 md:min-h-0">
+          {comandas}
+          <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} noCupom={quantidadePorProduto(carrinho.linhas)} refBusca={refBusca} />
+        </div>
         <div className="md:min-h-0">
-          <Carrinho titulo="Cupom" rotuloTotal="Total" carrinho={carrinho} vazio="Toque nos produtos ou busque pelo nome para começar a venda.">
+          <Carrinho titulo="Venda atual" rotuloTotal="Total" carrinho={carrinho} vazio="Toque nos produtos ou busque pelo nome para começar a venda.">
             <Button
               ref={refCobrar}
               variante="cobrar"
@@ -98,28 +113,24 @@ export function PdvBalcao({ produtos, bandeiras }: PdvBalcaoProps) {
               }}
             >
               Cobrar
-              <kbd aria-hidden="true" className="hidden rounded-campo border border-superficie/50 px-1.5 text-xs font-medium md:inline">
+              <kbd aria-hidden="true" className="hidden rounded-md bg-superficie/20 px-1.5 py-0.5 text-xs font-semibold md:inline">
                 F8
               </kbd>
             </Button>
-            {carrinho.linhas.length > 0 && !carrinho.pronto ? <p className="text-sm text-texto-suave">Falta digitar o peso ou o valor de algum item.</p> : null}
+            {carrinho.linhas.length > 0 && !carrinho.pronto ? (
+              <p className="text-center text-sm text-texto-suave">Falta digitar o peso ou o valor de algum item.</p>
+            ) : null}
           </Carrinho>
         </div>
       </div>
       {/* Lembrete das teclas, só onde há teclado físico provável (tablet deitado e computador). */}
-      <p className="hidden shrink-0 flex-wrap gap-x-5 gap-y-1 rounded-card bg-tinta px-4 py-2 text-sm text-superficie/80 lg:flex">
-        <span>
-          <kbd className="font-semibold text-acento">F2</kbd> Buscar produto
-        </span>
-        <span>
-          <kbd className="font-semibold text-acento">F8</kbd> Cobrar
-        </span>
-        <span>
-          <kbd className="font-semibold text-acento">Enter</kbd> Lançar o produto buscado
-        </span>
-        <span>
-          <kbd className="font-semibold text-acento">Esc</kbd> Sair da tela de vendas
-        </span>
+      <p className="hidden shrink-0 flex-wrap gap-x-5 gap-y-1 px-1 text-sm text-texto-suave lg:flex">
+        {teclas.map(([tecla, acao]) => (
+          <span key={tecla} className="flex items-center gap-1.5">
+            <kbd className="rounded-md border border-borda bg-superficie px-1.5 py-0.5 text-xs font-semibold text-texto shadow-suave">{tecla}</kbd>
+            {acao}
+          </span>
+        ))}
       </p>
     </div>
   );

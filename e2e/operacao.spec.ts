@@ -115,7 +115,8 @@ test.describe("operação da loja pelo dono", () => {
     await page.getByRole("button", { name: "Cobrar", exact: true }).click();
 
     await page.getByRole("group", { name: "Forma de pagamento" }).getByRole("button", { name: "Dinheiro" }).click();
-    await page.getByLabel("Valor recebido").fill("3000");
+    // exact: o grupo "Atalhos de valor recebido" também contém o texto.
+    await page.getByLabel("Valor recebido", { exact: true }).fill("3000");
     await expect(valorDestaque(page, "Troco")).toHaveText("R$ 4,20");
     await page.getByRole("button", { name: "Confirmar pagamento" }).click();
 
@@ -145,7 +146,8 @@ test.describe("operação da loja pelo dono", () => {
 
   test("comanda: abre, lança item, cobra no Pix e sai das abertas", async () => {
     await page.goto("/vender");
-    await page.getByLabel("Nome ou número da comanda").fill(COMANDA);
+    await page.getByRole("button", { name: "Nova comanda" }).click();
+    await page.getByRole("dialog", { name: "Nova comanda" }).getByLabel("Nome ou número da comanda").fill(COMANDA);
     await page.getByRole("button", { name: "Abrir comanda" }).click();
     await expect(page).toHaveURL(/\/comandas\/[0-9a-f-]{36}$/);
     await expect(tituloDaPagina(page)).toHaveText(`Comanda ${COMANDA}`);

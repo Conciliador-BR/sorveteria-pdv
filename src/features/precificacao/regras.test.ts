@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  composicaoDoPreco,
+  naUnidadeDaReceita,
   analisarProduto,
   custoDeReferencia,
   custoDaFicha,
@@ -152,5 +154,34 @@ describe("custo de referência do insumo", () => {
     expect(custoDeReferencia({ unidade: "g", embalagemQuantidade: 395, embalagemPrecoCentavos: 699 })).toEqual({ centavos: 1770, medida: "kg" });
     expect(custoDeReferencia({ unidade: "ml", embalagemQuantidade: 1000, embalagemPrecoCentavos: 500 })).toEqual({ centavos: 500, medida: "litro" });
     expect(custoDeReferencia({ unidade: "un", embalagemQuantidade: 100, embalagemPrecoCentavos: 3000 })).toEqual({ centavos: 30, medida: "unidade" });
+  });
+});
+
+describe("unidade da receita", () => {
+  it("insumo em kg entra na ficha em gramas, com o mesmo custo", () => {
+    const acucar = naUnidadeDaReceita({ unidade: "kg" as const, embalagemQuantidade: 5, embalagemPrecoCentavos: 2500 });
+    expect(acucar).toEqual({ unidade: "g", embalagemQuantidade: 5000, embalagemPrecoCentavos: 2500 });
+    expect(custoDaFicha([{ quantidade: 300, ...acucar }], 1, "unidade")).toBe(150);
+  });
+
+  it("insumo em litros entra na ficha em ml", () => {
+    const leite = naUnidadeDaReceita({ unidade: "l" as const, embalagemQuantidade: 1, embalagemPrecoCentavos: 500 });
+    expect(leite).toEqual({ unidade: "ml", embalagemQuantidade: 1000, embalagemPrecoCentavos: 500 });
+    expect(custoDaFicha([{ quantidade: 250, ...leite }], 1, "unidade")).toBe(125);
+    expect(custoDeReferencia({ unidade: "l", embalagemQuantidade: 12, embalagemPrecoCentavos: 6000 })).toEqual({ centavos: 500, medida: "litro" });
+  });
+
+  it("as outras medidas ficam como estão", () => {
+    const leite = { unidade: "ml" as const, embalagemQuantidade: 1000, embalagemPrecoCentavos: 500 };
+    expect(naUnidadeDaReceita(leite)).toBe(leite);
+  });
+});
+
+describe("composição do preço", () => {
+  it("abre o preço em insumos, despesas e lucro que somam o preço", () => {
+    const partes = { fixo: 1500, imposto: 600, cartao: 200, perdas: 300, total: 2600 };
+    const c = composicaoDoPreco(1000, 230, partes);
+    expect(c).toEqual({ insumos: 230, fixo: 150, imposto: 60, cartao: 20, perdas: 30, custoTotal: 490, lucro: 510 });
+    expect(c.custoTotal + c.lucro).toBe(1000);
   });
 });

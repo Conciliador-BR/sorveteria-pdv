@@ -11,13 +11,13 @@ const abas: readonly { href: string; rotulo: string; icone: LucideIcon; ativa: (
   { href: "/vender/caixa", rotulo: "Caixa", icone: Wallet, ativa: (c) => c === "/vender/caixa" },
 ];
 
-// Abas da barra do modo caixa, sobre o azul-noite (foco em manga).
+// Abas da barra do modo caixa: controle segmentado, a aba atual em branco elevado sobre o trilho.
 export function AbasPdv() {
   const caminho = usePathname();
 
   return (
     <nav aria-label="Tela de vendas">
-      <ul className="flex gap-1">
+      <ul className="flex gap-1 rounded-botao bg-fundo p-1 ring-1 ring-borda">
         {abas.map(({ href, rotulo, icone: Icone, ativa }) => {
           const atual = ativa(caminho);
           return (
@@ -26,8 +26,8 @@ export function AbasPdv() {
                 href={href}
                 aria-current={atual ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 items-center gap-2 rounded-botao px-3 font-semibold transition-colors focus-visible:outline-acento",
-                  atual ? "bg-acento text-tinta" : "text-superficie/80 hover:bg-superficie/10 hover:text-superficie",
+                  "flex min-h-12 items-center gap-2 rounded-campo px-3 font-semibold transition sm:px-4",
+                  atual ? "bg-superficie text-primaria-escura shadow-suave ring-1 ring-borda" : "text-texto-suave hover:bg-superficie/70 hover:text-texto",
                 )}
               >
                 <Icone aria-hidden="true" className="size-5" />

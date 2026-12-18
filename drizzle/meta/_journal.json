@@ -89,8 +89,22 @@
     {
       "idx": 12,
       "version": "7",
+      "when": 1795551200937,
+      "tag": "0012_insumo_em_kg",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795553879648,
+      "tag": "0013_insumo_em_litros",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
       "when": 1797519030116,
-      "tag": "0012_freezers",
+      "tag": "0014_freezers",
       "breakpoints": true
     }
   ]

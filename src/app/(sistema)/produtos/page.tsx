@@ -1,6 +1,9 @@
+import { PackagePlus, Tags } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { TituloCartao } from "@/components/ui/TituloCartao";
 import { exigirPermissao } from "@/features/auth/sessao";
 import { CategoriaForm } from "@/features/produtos/components/CategoriaForm";
 import { ListaCategorias } from "@/features/produtos/components/ListaCategorias";
@@ -19,25 +22,26 @@ export default async function ProdutosPage() {
       <PageHeader titulo="Produtos" descricao="Cadastre produtos, preços e categorias do balcão." />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section aria-labelledby="titulo-produtos" className="flex flex-col gap-3">
-          <h2 id="titulo-produtos" className="text-xl font-semibold">
-            Cardápio ({produtos.length})
+          <h2 id="titulo-produtos" className="flex items-center gap-2 px-1 text-xl">
+            Cardápio
+            <Badge tom="neutro">{produtos.length}</Badge>
           </h2>
           <ListaProdutos produtos={produtos} categorias={categorias} />
         </section>
         <div className="flex flex-col gap-6">
           <section aria-labelledby="titulo-novo-produto">
             <Card className="flex flex-col gap-4">
-              <h2 id="titulo-novo-produto" className="text-xl font-semibold">
+              <TituloCartao id="titulo-novo-produto" icone={PackagePlus}>
                 Novo produto
-              </h2>
+              </TituloCartao>
               <ProdutoForm categorias={categorias} />
             </Card>
           </section>
           <section aria-labelledby="titulo-categorias">
             <Card className="flex flex-col gap-4">
-              <h2 id="titulo-categorias" className="text-xl font-semibold">
+              <TituloCartao id="titulo-categorias" icone={Tags} tom="acento">
                 Categorias
-              </h2>
+              </TituloCartao>
               <ListaCategorias categorias={categorias} />
               <CategoriaForm />
             </Card>

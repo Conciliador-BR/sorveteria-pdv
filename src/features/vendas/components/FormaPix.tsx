@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Aviso } from "@/components/ui/Aviso";
 import { CampoDinheiro } from "@/components/ui/CampoDinheiro";
 import type { PagamentoInformado } from "../regras";
 
@@ -13,9 +14,9 @@ export function FormaPix({ restanteCentavos, aoMudar }: FormaPixProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="rounded-campo bg-primaria-suave p-3 font-medium text-primaria-escura">
+      <Aviso tipo="info" className="text-base">
         Confira no celular da loja se o Pix caiu antes de confirmar.
-      </p>
+      </Aviso>
       <CampoDinheiro
         rotulo="Valor no Pix"
         valorInicialCentavos={restanteCentavos}
