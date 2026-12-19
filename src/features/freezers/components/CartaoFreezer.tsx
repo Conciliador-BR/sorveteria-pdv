@@ -2,6 +2,7 @@ import { BotaoExcluir } from "@/components/ui/BotaoExcluir";
 import { Card } from "@/components/ui/Card";
 import { excluirFreezer } from "../actions";
 import type { FreezerComItens } from "../queries";
+import { ehFreezerDaLoja } from "../regras";
 import { AdicionarSabor } from "./AdicionarSabor";
 import { ItemFreezer } from "./ItemFreezer";
 
@@ -24,7 +25,7 @@ export function CartaoFreezer({ freezer, sabores }: { freezer: FreezerComItens; 
           <ul className="flex flex-col divide-y divide-borda">
             {freezer.itens.map((item) => (
               <li key={item.id} className="py-3 first:pt-0">
-                <ItemFreezer item={item} />
+                <ItemFreezer item={item} podeLevarParaLoja={!ehFreezerDaLoja(freezer.nome)} />
               </li>
             ))}
           </ul>

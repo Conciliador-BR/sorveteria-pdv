@@ -5,7 +5,10 @@ import { entrar, novaPagina } from "./telas";
 // Aba Freezer do estoque, no Supabase de DESENVOLVIMENTO: cria um freezer "E2E …", anota sabores,
 // usa −/+ e a correção, e no fim exclui o freezer (os sabores saem junto).
 
-const FREEZER = `E2E Freezer ${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
+const SUFIXO = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+const FREEZER = `E2E Freezer ${SUFIXO}`;
+const SABOR_LEVADO = `E2E Sabor ${SUFIXO}`;
+const LOJA = "Loja (embaixo)";
 
 test.describe("aba Freezer do estoque", () => {
   const motivo = motivoParaPular([...VARIAVEIS_BANCO, "E2E_DONO_USUARIO", "E2E_DONO_SENHA"]);
@@ -74,9 +77,43 @@ test.describe("aba Freezer do estoque", () => {
     await expect(item.getByText("Quantidade salva.")).toBeVisible();
   });
 
+  test("levar para a loja tira 1 daqui e põe 1 no freezer de baixo", async () => {
+    const loja = () => page.getByRole("region", { name: LOJA });
+    const lojaJaExistia = (await loja().count()) > 0;
+
+    // O formulário pode já estar aberto (ficou assim desde o primeiro sabor): só abre se estiver fechado.
+    if (!(await cartao().getByLabel("Sabor").isVisible())) await cartao().getByText("+ Adicionar sabor").click();
+    await cartao().getByLabel("Sabor").fill(SABOR_LEVADO);
+    await cartao().getByLabel("Embalagem").selectOption("caixa");
+    await cartao().getByLabel("Quantidade", { exact: true }).fill("2");
+    await cartao().getByRole("button", { name: "Adicionar sabor" }).click();
+    const item = cartao().getByRole("listitem").filter({ hasText: SABOR_LEVADO });
+    await expect(item).toContainText("2 caixas");
+
+    await item.getByRole("button", { name: `Levar para a loja: 1 de ${SABOR_LEVADO} para ${LOJA}` }).click();
+    await expect(item.getByText(`${SABOR_LEVADO}: 1 caixa foi para ${LOJA}. Aqui ficou 1 caixa.`)).toBeVisible();
+    await expect(item).toContainText("1 caixa");
+    const naLoja = loja().getByRole("listitem").filter({ hasText: SABOR_LEVADO });
+    await expect(naLoja).toContainText("1 caixa");
+    // No freezer de baixo o botão não aparece.
+    await expect(naLoja.getByRole("button", { name: /Levar para a loja/ })).toHaveCount(0);
+
+    // Limpa só o que o teste criou no freezer de baixo.
+    if (lojaJaExistia) {
+      await naLoja.getByText("Corrigir ou remover").click();
+      await naLoja.getByRole("button", { name: `Remover do freezer: ${SABOR_LEVADO}` }).click();
+      await naLoja.getByRole("button", { name: "Confirmar" }).click();
+      await expect(naLoja).toHaveCount(0);
+    } else {
+      await loja().getByRole("button", { name: `Excluir freezer: ${LOJA}` }).click();
+      await loja().getByRole("button", { name: "Confirmar" }).click();
+      await expect(loja()).toHaveCount(0);
+    }
+  });
+
   test("exclui o freezer com confirmação", async () => {
     await cartao().getByRole("button", { name: `Excluir freezer: ${FREEZER}` }).click();
-    await expect(cartao().getByText(`Excluir ${FREEZER} e o sabor anotado nele?`)).toBeVisible();
+    await expect(cartao().getByText(`Excluir ${FREEZER} e os 2 sabores anotados nele?`)).toBeVisible();
     await expect(cartao().getByRole("button", { name: "Confirmar" })).toBeFocused();
     await cartao().getByRole("button", { name: "Confirmar" }).click();
     // O cartão some junto com o aviso: o sumiço é a confirmação.

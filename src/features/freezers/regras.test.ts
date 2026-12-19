@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatarQuantidadeFreezer, sugerirNomeFreezer } from "./regras";
+import { ehFreezerDaLoja, formatarQuantidadeFreezer, sugerirNomeFreezer } from "./regras";
 
 describe("formatarQuantidadeFreezer", () => {
   it("usa singular só para 1", () => {
@@ -16,5 +16,14 @@ describe("sugerirNomeFreezer", () => {
     expect(sugerirNomeFreezer(["Freezer 1", "Loja (embaixo)"])).toBe("Freezer 2");
     expect(sugerirNomeFreezer(["freezer 2"])).toBe("Freezer 1");
     expect(sugerirNomeFreezer(["Freezer 1", "FREEZER 2"])).toBe("Freezer 3");
+  });
+});
+
+describe("ehFreezerDaLoja", () => {
+  it("reconhece o freezer de baixo pelo nome, sem diferenciar maiúsculas", () => {
+    expect(ehFreezerDaLoja("Loja (embaixo)")).toBe(true);
+    expect(ehFreezerDaLoja("  LOJA (EMBAIXO) ")).toBe(true);
+    expect(ehFreezerDaLoja("Freezer 1")).toBe(false);
+    expect(ehFreezerDaLoja("Loja")).toBe(false);
   });
 });

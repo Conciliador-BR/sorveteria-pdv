@@ -11,6 +11,11 @@ const nomes: Record<Embalagem, { um: string; varios: string; opcao: string }> = 
   unidade: { um: "unidade", varios: "unidades", opcao: "Outra unidade" },
 };
 
+// Freezer de baixo, onde fica a caixa aberta à venda. "Levar para a loja" tira 1 caixa do freezer
+// de cima e põe 1 neste (criado na primeira vez). Reconhecido pelo nome, sem diferenciar maiúsculas.
+export const NOME_FREEZER_LOJA = "Loja (embaixo)";
+export const ehFreezerDaLoja = (nome: string) => nome.trim().toLocaleLowerCase("pt-BR") === NOME_FREEZER_LOJA.toLocaleLowerCase("pt-BR");
+
 // Menor "Freezer N" ainda livre, para a sugestão do formulário não bater num nome que já existe.
 export function sugerirNomeFreezer(nomes: string[]) {
   const usados = new Set(nomes.map((nome) => nome.trim().toLocaleLowerCase("pt-BR")));

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Minus, Plus } from "lucide-react";
+import { ArrowDownToLine, ChevronDown, Minus, Plus } from "lucide-react";
 import { useActionState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { BotaoExcluir } from "@/components/ui/BotaoExcluir";
@@ -9,15 +9,17 @@ import { Campo } from "@/components/ui/Campo";
 import { RetornoFormulario } from "@/components/ui/RetornoFormulario";
 import type { EstadoFormulario } from "@/lib/formulario";
 import { useEnvioSemReset } from "@/lib/useEnvioSemReset";
-import { corrigirQuantidade, removerSabor, somarUm } from "../actions";
+import { corrigirQuantidade, levarParaLoja, removerSabor, somarUm } from "../actions";
 import type { ItemDoFreezer } from "../queries";
-import { formatarQuantidadeFreezer } from "../regras";
+import { formatarQuantidadeFreezer, NOME_FREEZER_LOJA } from "../regras";
 
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 
-export function ItemFreezer({ item }: { item: ItemDoFreezer }) {
+// `podeLevarParaLoja`: só nos freezers de cima; no "Loja (embaixo)" o botão não aparece.
+export function ItemFreezer({ item, podeLevarParaLoja }: { item: ItemDoFreezer; podeLevarParaLoja: boolean }) {
   // −/+ e "Corrigir" têm estados separados: o aviso de um não aparece no outro.
   const [estadoSoma, somar] = useActionState(somarUm, {} as EstadoFormulario);
+  const [estadoLevar, levar, levando] = useActionState(levarParaLoja, {} as EstadoFormulario);
   const [estado, acao, enviando] = useActionState(corrigirQuantidade, {} as EstadoFormulario);
   const { formRef, enviar } = useEnvioSemReset(acao, estado);
   const zerado = item.quantidade === 0;
@@ -25,6 +27,7 @@ export function ItemFreezer({ item }: { item: ItemDoFreezer }) {
   return (
     <div className="flex flex-col gap-2">
       <RetornoFormulario estado={estadoSoma} />
+      <RetornoFormulario estado={estadoLevar} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-semibold break-words">{item.sabor}</span>
@@ -57,6 +60,22 @@ export function ItemFreezer({ item }: { item: ItemDoFreezer }) {
           </Button>
         </form>
       </div>
+      {podeLevarParaLoja && !zerado ? (
+        <form action={levar}>
+          <input type="hidden" name="id" value={item.id} />
+          <Button
+            type="submit"
+            variante="secundario"
+            className="w-full sm:w-auto"
+            carregando={levando}
+            textoCarregando="Levando…"
+            aria-label={`Levar para a loja: 1 de ${item.sabor} para ${NOME_FREEZER_LOJA}`}
+          >
+            <ArrowDownToLine aria-hidden className="size-5" />
+            Levar para a loja
+          </Button>
+        </form>
+      ) : null}
       <details className="group">
         <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-primaria-escura">
           Corrigir ou remover
