@@ -7,7 +7,7 @@ import {
   carrinhoPronto,
   definirModoPeso,
   definirPeso,
-  definirValorPeso,
+  definirValor,
   totalDoCarrinho,
   type LinhaCarrinho,
   type ModoPeso,
@@ -40,8 +40,8 @@ export function useCarrinho() {
       setModoPeso(modo);
       setLinhas((atual) => definirModoPeso(atual, chave, modo));
     },
-    definirValorPeso(chave: string, valorCentavos: number | null) {
-      setLinhas((atual) => definirValorPeso(atual, chave, valorCentavos));
+    definirValor(chave: string, valorCentavos: number | null) {
+      setLinhas((atual) => definirValor(atual, chave, valorCentavos));
     },
     remover(chave: string) {
       setLinhas((atual) => atual.filter((linha) => linha.chave !== chave));

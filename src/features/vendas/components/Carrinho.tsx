@@ -73,7 +73,7 @@ export function Carrinho({ titulo, rotuloTotal, carrinho, vazio, children }: Car
               aoAlterarQuantidade={(quantidade) => carrinho.alterarQuantidade(linha.chave, quantidade)}
               aoDefinirPeso={(peso) => carrinho.definirPeso(linha.chave, peso)}
               aoDefinirModoPeso={(modo) => carrinho.definirModoPeso(linha.chave, modo)}
-              aoDefinirValorPeso={(valor) => carrinho.definirValorPeso(linha.chave, valor)}
+              aoDefinirValor={(valor) => carrinho.definirValor(linha.chave, valor)}
               aoRemover={() => carrinho.remover(linha.chave)}
             />
           ))}

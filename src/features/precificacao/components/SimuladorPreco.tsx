@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
 import { RetornoFormulario } from "@/components/ui/RetornoFormulario";
+import { pedeValorNaVenda } from "@/features/vendas/regras";
 import { formatarReais } from "@/lib/dinheiro";
 import type { EstadoFormulario } from "@/lib/formulario";
 import { salvarProdutoPrecificacao } from "../actions-ficha";
@@ -133,7 +134,9 @@ export function SimuladorPreco({ produto, itens, rendimentoInicial, margemPropri
             <Linha rotulo="Markup equivalente (sobre o custo)" valor={formatarPercentual(markupPercentual(preco ?? 0, Math.round(custo ?? 0)))} />
           </dl>
         )}
-        {atual ? (
+        {pedeValorNaVenda(produto) ? (
+          <p className="mt-3 border-t border-borda pt-3 text-sm">No caixa, o valor deste produto é digitado na hora da venda.</p>
+        ) : atual ? (
           <p className="mt-3 flex flex-wrap items-center gap-2 border-t border-borda pt-3 text-sm">
             Preço atual no caixa: <strong className="tabular-nums">{formatarReais(produto.precoCentavos)}</strong>
             {atual.lucroCentavos < 0 ? (

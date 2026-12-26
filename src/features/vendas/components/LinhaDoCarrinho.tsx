@@ -5,14 +5,14 @@ import { Campo } from "@/components/ui/Campo";
 import { CampoDinheiro } from "@/components/ui/CampoDinheiro";
 import { formatarPeso, formatarReais, gramasPorValor } from "@/lib/dinheiro";
 import { cn } from "@/lib/utils";
-import { totalDaLinha, type LinhaCarrinho, type ModoPeso } from "../regras";
+import { pedeValorNaVenda, totalDaLinha, type LinhaCarrinho, type ModoPeso } from "../regras";
 
 type LinhaDoCarrinhoProps = {
   linha: LinhaCarrinho;
   aoAlterarQuantidade: (quantidade: number) => void;
   aoDefinirPeso: (pesoGramas: number | null) => void;
   aoDefinirModoPeso: (modo: ModoPeso) => void;
-  aoDefinirValorPeso: (valorCentavos: number | null) => void;
+  aoDefinirValor: (valorCentavos: number | null) => void;
   aoRemover: () => void;
   /** "copo 2" quando o mesmo produto por peso aparece em mais de uma linha; diferencia os rótulos. */
   sufixo?: string;
@@ -21,12 +21,13 @@ type LinhaDoCarrinhoProps = {
 // Botões redondos de 48 px (alvo de toque do balcão), sem borda pesada.
 const botaoRedondo = "grid size-12 shrink-0 place-items-center rounded-full transition active:scale-90 disabled:cursor-not-allowed disabled:opacity-50";
 
-export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoDefinirModoPeso, aoDefinirValorPeso, aoRemover, sufixo }: LinhaDoCarrinhoProps) {
+export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoDefinirModoPeso, aoDefinirValor, aoRemover, sufixo }: LinhaDoCarrinhoProps) {
   const { produto } = linha;
   const nome = sufixo ? `${produto.nome}, ${sufixo}` : produto.nome;
   // Sem preço do kg não dá para estimar as gramas; o servidor também recusa.
   const aceitaValor = produto.precoCentavos > 0;
   const porPeso = produto.tipoVenda === "peso";
+  const pedeValor = pedeValorNaVenda(produto);
   const modos: { modo: ModoPeso; rotulo: string; nomeAcessivel: string; desabilitado: boolean }[] = [
     { modo: "gramas", rotulo: "Peso", nomeAcessivel: "Informar peso em gramas", desabilitado: false },
     { modo: "valor", rotulo: "Valor", nomeAcessivel: "Informar valor em reais", desabilitado: !aceitaValor },
@@ -38,8 +39,7 @@ export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoD
         <div className="min-w-0">
           <p className="leading-snug font-semibold">{nome}</p>
           <p className="text-sm text-texto-suave tabular-nums">
-            {formatarReais(produto.precoCentavos)}
-            {porPeso ? " o kg" : " cada"}
+            {pedeValor ? "Valor digitado na hora" : `${formatarReais(produto.precoCentavos)}${porPeso ? " o kg" : " cada"}`}
           </p>
         </div>
         <p className="shrink-0 text-xl font-bold tabular-nums">{formatarReais(totalDaLinha(linha))}</p>
@@ -91,7 +91,7 @@ export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoD
                   rotuloOculto
                   autoFocus={linha.valorCentavos === null}
                   valorInicialCentavos={linha.valorCentavos ?? 0}
-                  aoMudar={(centavos) => aoDefinirValorPeso(centavos || null)}
+                  aoMudar={(centavos) => aoDefinirValor(centavos || null)}
                   dica={
                     linha.valorCentavos === null
                       ? "Digite o valor em reais que a balança mostrou."
@@ -124,6 +124,20 @@ export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoD
             </button>
           </div>
         )}
+        {pedeValor ? (
+          <div className="min-w-0 flex-1">
+            <CampoDinheiro
+              // Mudou a quantidade, o valor foi apagado: a key limpa o que estava digitado.
+              key={linha.quantidade}
+              rotulo={`Valor total de ${nome}`}
+              rotuloOculto
+              autoFocus={linha.quantidade === 1 && linha.valorCentavos === null}
+              valorInicialCentavos={linha.valorCentavos ?? 0}
+              aoMudar={(centavos) => aoDefinirValor(centavos || null)}
+              dica={linha.quantidade === 1 ? "Digite o valor." : `Digite o valor das ${linha.quantidade} unidades juntas.`}
+            />
+          </div>
+        ) : null}
         <button type="button" className={cn(botaoRedondo, "ml-auto text-perigo hover:bg-perigo-suave")} aria-label={`Tirar ${nome} do carrinho`} onClick={aoRemover}>
           <Trash2 aria-hidden="true" className="size-5" />
         </button>

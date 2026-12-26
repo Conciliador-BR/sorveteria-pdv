@@ -9,6 +9,12 @@ describe("itensSchema com valor da balança", () => {
     expect(itensSchema.safeParse([{ produtoId, valorCentavos: 10_000_000 }]).success).toBe(true);
   });
 
+  it("guarda o valor digitado junto da quantidade", () => {
+    const item = { produtoId, quantidade: 3, valorCentavos: 1000 };
+    expect(itensSchema.parse([item])).toEqual([item]);
+    expect(itensSchema.parse([{ produtoId, quantidade: 3 }])).toEqual([{ produtoId, quantidade: 3 }]);
+  });
+
   it("recusa valor zero, quebrado ou acima do limite", () => {
     for (const valorCentavos of [0, 12.5, 10_000_001]) {
       expect(itensSchema.safeParse([{ produtoId, valorCentavos }]).success).toBe(false);

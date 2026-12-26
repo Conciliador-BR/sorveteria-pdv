@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 const itemSchema = z.union([
+  // Produto por unidade sem preço no cadastro: vem a quantidade e o valor digitado na venda.
+  // Fica antes do item só com quantidade, que aceitaria este e descartaria o valor.
+  z.object({ produtoId: z.uuid(), quantidade: z.number().int().min(1).max(999), valorCentavos: z.number().int().min(1).max(10_000_000) }),
   z.object({ produtoId: z.uuid(), quantidade: z.number().int().min(1).max(999) }),
   z.object({ produtoId: z.uuid(), pesoGramas: z.number().int().min(1).max(100_000) }),
   // Produto por peso cobrado pelo valor que a balança mostrou.

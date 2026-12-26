@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { pedeValorNaVenda } from "@/features/vendas/regras";
 import { formatarReais } from "@/lib/dinheiro";
 import type { InsumoLista, ItemFichaLista, ProdutoPrecificar } from "../queries";
 import { analisarProduto, rendimentoPadrao, type Parametros } from "../regras";
@@ -37,7 +38,7 @@ export function ListaPrecos({ produtos, itens, insumos, parametros, custosMensai
                   {custo === null ? <Badge tom="acento">Sem ficha técnica</Badge> : null}
                   <span className="ml-auto flex flex-wrap gap-x-4 text-sm tabular-nums">
                     <span>
-                      Atual <strong>{formatarReais(produto.precoCentavos)}{sufixo}</strong>
+                      Atual <strong>{pedeValorNaVenda(produto) ? "na hora" : `${formatarReais(produto.precoCentavos)}${sufixo}`}</strong>
                     </span>
                     {preco !== null ? (
                       <span className="text-primaria-escura">

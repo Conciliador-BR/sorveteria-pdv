@@ -8,8 +8,14 @@ export function totalDoItem(item: ItemCalculo) {
   return item.tipoVenda === "peso" ? totalPorPeso(item.precoCentavos, item.pesoGramas) : item.precoCentavos * item.quantidade;
 }
 
-// Item como chega da tela (ver `itensSchema`): quantidade, gramas ou o valor que a balança mostrou.
-export type ItemInformado = { quantidade: number } | { pesoGramas: number } | { valorCentavos: number };
+// Produto por unidade com preço zero no cadastro: o valor é digitado na hora da venda.
+export function pedeValorNaVenda(produto: { tipoVenda: "unidade" | "peso"; precoCentavos: number }) {
+  return produto.tipoVenda === "unidade" && produto.precoCentavos === 0;
+}
+
+// Item como chega da tela (ver `itensSchema`): quantidade (com o valor digitado, no produto sem preço),
+// gramas ou o valor que a balança mostrou.
+export type ItemInformado = { quantidade: number; valorCentavos?: number } | { pesoGramas: number } | { valorCentavos: number };
 
 /** Erro de regra do item, com mensagem pronta para o funcionário. */
 export class ErroItem extends Error {}
@@ -22,6 +28,12 @@ export function calcularItem(produto: { nome: string; tipoVenda: "unidade" | "pe
   const porPeso = produto.tipoVenda === "peso";
   if (porPeso === "quantidade" in item) throw new ErroItem(`Informe ${porPeso ? "o peso" : "a quantidade"} de ${produto.nome}.`);
   if ("quantidade" in item) {
+    if (pedeValorNaVenda(produto)) {
+      if (!item.valorCentavos) throw new ErroItem(`Digite o valor de ${produto.nome}.`);
+      return { quantidade: item.quantidade, pesoGramas: null, pesoPeloValor: false, totalCentavos: item.valorCentavos };
+    }
+    // O valor digitado só vale sem preço no cadastro; se o preço entrou depois, a tela está velha.
+    if (item.valorCentavos !== undefined) throw new ErroItem(`${produto.nome} agora tem preço no cadastro. Atualize a tela.`);
     return { quantidade: item.quantidade, pesoGramas: null, pesoPeloValor: false, totalCentavos: totalDoItem({ tipoVenda: "unidade", precoCentavos: produto.precoCentavos, quantidade: item.quantidade }) };
   }
   if ("pesoGramas" in item) {
@@ -78,7 +90,7 @@ export type LinhaCarrinho = {
   /** Só produto por peso; null enquanto o peso não foi digitado. */
   pesoGramas: number | null;
   modoPeso: ModoPeso;
-  /** Só no modo "valor"; null enquanto o valor não foi digitado. */
+  /** Valor da linha inteira, digitado: peso no modo "valor" ou produto sem preço. Null enquanto falta digitar. */
   valorCentavos: number | null;
 };
 
@@ -93,9 +105,10 @@ export function adicionarAoCarrinho(linhas: LinhaCarrinho[], produto: ProdutoVen
   return [...linhas, { chave, produto, quantidade: 1, pesoGramas: null, modoPeso: modo, valorCentavos: null }];
 }
 
+// No produto sem preço o valor digitado é da linha inteira: mudou a quantidade, pede o valor de novo.
 export function alterarQuantidade(linhas: LinhaCarrinho[], chave: string, quantidade: number) {
   if (quantidade < 1) return linhas.filter((linha) => linha.chave !== chave);
-  return linhas.map((linha) => (linha.chave === chave ? { ...linha, quantidade: Math.min(quantidade, 999) } : linha));
+  return linhas.map((linha) => (linha.chave === chave ? { ...linha, quantidade: Math.min(quantidade, 999), valorCentavos: null } : linha));
 }
 
 export function definirPeso(linhas: LinhaCarrinho[], chave: string, pesoGramas: number | null) {
@@ -107,13 +120,18 @@ export function definirModoPeso(linhas: LinhaCarrinho[], chave: string, modoPeso
   return linhas.map((linha) => (linha.chave === chave ? { ...linha, modoPeso } : linha));
 }
 
-export function definirValorPeso(linhas: LinhaCarrinho[], chave: string, valorCentavos: number | null) {
+export function definirValor(linhas: LinhaCarrinho[], chave: string, valorCentavos: number | null) {
   const valor = valorCentavos && valorCentavos > 0 ? Math.min(Math.floor(valorCentavos), 10_000_000) : null;
   return linhas.map((linha) => (linha.chave === chave ? { ...linha, valorCentavos: valor } : linha));
 }
 
+// A linha é cobrada pelo valor digitado, e não por preço × quantidade ou peso.
+function valorDigitado(linha: LinhaCarrinho) {
+  return pedeValorNaVenda(linha.produto) || (linha.produto.tipoVenda === "peso" && linha.modoPeso === "valor");
+}
+
 export function totalDaLinha(linha: LinhaCarrinho) {
-  if (linha.produto.tipoVenda === "peso" && linha.modoPeso === "valor") return linha.valorCentavos ?? 0;
+  if (valorDigitado(linha)) return linha.valorCentavos ?? 0;
   if (linha.produto.tipoVenda === "peso") {
     return linha.pesoGramas ? totalDoItem({ tipoVenda: "peso", precoCentavos: linha.produto.precoCentavos, pesoGramas: linha.pesoGramas }) : 0;
   }
@@ -134,13 +152,14 @@ export function quantidadePorProduto(linhas: LinhaCarrinho[]) {
   return contagem;
 }
 
-function pesoInformado(linha: LinhaCarrinho) {
-  return linha.modoPeso === "valor" ? linha.valorCentavos !== null : linha.pesoGramas !== null;
+function linhaPronta(linha: LinhaCarrinho) {
+  if (valorDigitado(linha)) return linha.valorCentavos !== null;
+  return linha.produto.tipoVenda === "unidade" || linha.pesoGramas !== null;
 }
 
-/** Pronto para enviar: tem itens e todo produto por peso tem peso ou valor, conforme o modo. */
+/** Pronto para enviar: tem itens, e os que dependem de peso ou de valor digitado já têm. */
 export function carrinhoPronto(linhas: LinhaCarrinho[]) {
-  return linhas.length > 0 && linhas.every((linha) => linha.produto.tipoVenda === "unidade" || pesoInformado(linha));
+  return linhas.length > 0 && linhas.every(linhaPronta);
 }
 
 // Formato esperado por `itensSchema` (schemas.ts).
@@ -151,6 +170,9 @@ export function itensParaEnvio(linhas: LinhaCarrinho[]) {
     }
     if (linha.produto.tipoVenda === "peso" && linha.modoPeso === "gramas" && linha.pesoGramas !== null) {
       return { produtoId: linha.produto.id, pesoGramas: linha.pesoGramas };
+    }
+    if (pedeValorNaVenda(linha.produto) && linha.valorCentavos !== null) {
+      return { produtoId: linha.produto.id, quantidade: linha.quantidade, valorCentavos: linha.valorCentavos };
     }
     return { produtoId: linha.produto.id, quantidade: linha.quantidade };
   });

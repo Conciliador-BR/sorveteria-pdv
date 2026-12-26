@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import type { getDb } from "@/db";
 import { bandeiras, estoqueMovimentos, pagamentos, produtos, vendaItens } from "@/db/schema";
-import { calcularItem, ErroItem, type PagamentoInformado } from "./regras";
+import { calcularItem, ErroItem, pedeValorNaVenda, type PagamentoInformado } from "./regras";
 import type { ItemPedido } from "./schemas";
 
 export type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
@@ -12,8 +12,9 @@ export class ErroVenda extends Error {}
 // Teto de um item e de uma venda: o mesmo dos pagamentos (R$ 100.000,00).
 export const LIMITE_CENTAVOS = 10_000_000;
 
-// Preço, nome e tipo vêm do cadastro, nunca do navegador. Exceção: no modo valor o total é o que o
-// funcionário digitou da balança (as gramas gravadas são estimadas).
+// Preço, nome e tipo vêm do cadastro, nunca do navegador. Duas exceções, em que o total é o que o
+// funcionário digitou: o valor da balança (as gramas gravadas são estimadas) e o produto por unidade
+// sem preço no cadastro (o preço unitário gravado é a média, arredondada).
 export async function montarItens(tx: Tx, itens: ItemPedido[], vendaId: string, lancadoPor: string) {
   const ids = [...new Set(itens.map((item) => item.produtoId))];
   const cadastro = await tx
@@ -42,7 +43,7 @@ export async function montarItens(tx: Tx, itens: ItemPedido[], vendaId: string, 
       quantidade,
       pesoGramas,
       pesoPeloValor,
-      precoUnitarioCentavos: produto.precoCentavos,
+      precoUnitarioCentavos: pedeValorNaVenda(produto) ? Math.round(totalCentavos / quantidade) : produto.precoCentavos,
       totalCentavos,
       lancadoPor,
     } satisfies typeof vendaItens.$inferInsert;

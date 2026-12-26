@@ -7,6 +7,7 @@ import { FotoProduto } from "@/features/produtos/components/FotoProduto";
 import { formatarReais } from "@/lib/dinheiro";
 import { cn } from "@/lib/utils";
 import type { ProdutoParaVenda } from "../queries";
+import { pedeValorNaVenda } from "../regras";
 
 type GradeProdutosProps = {
   produtos: ProdutoParaVenda[];
@@ -138,7 +139,7 @@ export function GradeProdutos({ produtos, aoEscolher, noCupom, refBusca }: Grade
                   <span className="flex flex-1 flex-col justify-between gap-1.5 p-3">
                     <span className="line-clamp-2 leading-snug font-semibold">{produto.nome}</span>
                     <span className="text-base font-bold text-primaria-escura tabular-nums">
-                      {formatarReais(produto.precoCentavos)}
+                      {pedeValorNaVenda(produto) ? "Digitar valor" : formatarReais(produto.precoCentavos)}
                       {produto.tipoVenda === "peso" ? (
                         <>
                           <span aria-hidden="true" className="text-sm font-semibold text-texto-suave">

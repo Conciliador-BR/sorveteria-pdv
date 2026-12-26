@@ -5,6 +5,7 @@ import { CaixaSelecao } from "@/components/ui/CaixaSelecao";
 import { Campo } from "@/components/ui/Campo";
 import { CampoDinheiro } from "@/components/ui/CampoDinheiro";
 import { Selecao } from "@/components/ui/Selecao";
+import { pedeValorNaVenda } from "@/features/vendas/regras";
 import type { ProdutoLista } from "../queries";
 import { EscolherFoto } from "./EscolherFoto";
 
@@ -22,6 +23,7 @@ export function CamposProduto({ produto, categorias, erros }: CamposProdutoProps
   const [tipo, setTipo] = useState<TipoVenda>(produto?.tipoVenda ?? "unidade");
   // Padrão do produto novo: baixa automática ligada para unidade e desligada para peso (controle por balde).
   const [baixa, setBaixa] = useState(produto?.baixaAutomatica ?? true);
+  const [valorNaHora, setValorNaHora] = useState(produto ? pedeValorNaVenda(produto) : false);
   const idTipo = useId();
   const porPeso = tipo === "peso";
   // Mostra categorias ativas e, na edição, a categoria atual mesmo que esteja desativada.
@@ -78,14 +80,27 @@ export function CamposProduto({ produto, categorias, erros }: CamposProdutoProps
         ) : null}
       </fieldset>
 
-      <CampoDinheiro
-        name="precoCentavos"
-        rotulo={porPeso ? "Preço do quilo" : "Preço"}
-        valorInicialCentavos={produto?.precoCentavos}
-        dica={porPeso ? "Preço de 1 kg. No balcão, o valor é calculado pelo peso em gramas." : undefined}
-        required
-        erro={erros.precoCentavos}
-      />
+      {porPeso ? null : (
+        <CaixaSelecao
+          rotulo="Digitar o valor na hora da venda"
+          dica="Para preço que varia ou promoção. O caixa pede o valor a cada venda."
+          checked={valorNaHora}
+          onChange={(evento) => setValorNaHora(evento.target.checked)}
+        />
+      )}
+      {valorNaHora && !porPeso ? (
+        // Preço zero no cadastro é o que faz a venda pedir o valor (`pedeValorNaVenda`).
+        <input type="hidden" name="precoCentavos" value="0,00" />
+      ) : (
+        <CampoDinheiro
+          name="precoCentavos"
+          rotulo={porPeso ? "Preço do quilo" : "Preço"}
+          valorInicialCentavos={produto?.precoCentavos}
+          dica={porPeso ? "Preço de 1 kg. No balcão, o valor é calculado pelo peso em gramas." : undefined}
+          required
+          erro={erros.precoCentavos}
+        />
+      )}
       <Campo
         name="codigo"
         rotulo="Código (opcional)"

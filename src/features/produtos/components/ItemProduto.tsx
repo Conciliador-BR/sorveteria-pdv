@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/Badge";
 import { LinhaExpansivel } from "@/components/ui/LinhaExpansivel";
+import { pedeValorNaVenda } from "@/features/vendas/regras";
 import { formatarReais } from "@/lib/dinheiro";
 import type { ProdutoLista } from "../queries";
 import { FotoProduto } from "./FotoProduto";
@@ -33,7 +34,7 @@ export function ItemProduto({ produto, categorias }: ItemProdutoProps) {
             </span>
           </span>
           <span className="font-bold text-primaria-escura tabular-nums">
-            {formatarReais(produto.precoCentavos)}
+            {pedeValorNaVenda(produto) ? "Valor na hora" : formatarReais(produto.precoCentavos)}
             {porPeso ? <span className="text-sm font-semibold text-texto-suave">/kg</span> : null}
           </span>
         </>

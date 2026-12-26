@@ -9,7 +9,7 @@ import {
   conferirPagamentos,
   definirModoPeso,
   definirPeso,
-  definirValorPeso,
+  definirValor,
   formatarDataHora,
   itensParaEnvio,
   quantidadePorProduto,
@@ -78,7 +78,7 @@ describe("carrinho", () => {
   it("no modo valor cobra o que a balança mostrou e envia o valor", () => {
     let linhas = adicionarAoCarrinho([], sorveteKg, "c", "valor");
     expect(carrinhoPronto(linhas)).toBe(false);
-    linhas = definirValorPeso(linhas, "c", 2000);
+    linhas = definirValor(linhas, "c", 2000);
     expect(carrinhoPronto(linhas)).toBe(true);
     expect(totalDoCarrinho(linhas)).toBe(2000);
     expect(itensParaEnvio(linhas)).toEqual([{ produtoId: "p2", valorCentavos: 2000 }]);
@@ -107,6 +107,22 @@ describe("carrinho", () => {
     expect(quantidadePorProduto([]).size).toBe(0);
   });
 
+  it("produto sem preço pede o valor da linha inteira (3 picolés por R$ 10,00)", () => {
+    const picole = { id: "p3", nome: "Picolé uva", tipoVenda: "unidade" as const, precoCentavos: 0 };
+    let linhas = adicionarAoCarrinho([], picole, "a");
+    expect(carrinhoPronto(linhas)).toBe(false);
+    linhas = definirValor(linhas, "a", 500);
+    expect(totalDoCarrinho(linhas)).toBe(500);
+    expect(carrinhoPronto(linhas)).toBe(true);
+    // Mais unidades: o valor antigo não serve mais e precisa ser digitado de novo.
+    linhas = alterarQuantidade(adicionarAoCarrinho(linhas, picole, "b"), "a", 3);
+    expect(totalDoCarrinho(linhas)).toBe(0);
+    expect(carrinhoPronto(linhas)).toBe(false);
+    linhas = definirValor(linhas, "a", 1000);
+    expect(totalDoCarrinho(linhas)).toBe(1000);
+    expect(itensParaEnvio(linhas)).toEqual([{ produtoId: "p3", quantidade: 3, valorCentavos: 1000 }]);
+  });
+
   it("quantidade zero remove a linha", () => {
     const linhas = adicionarAoCarrinho([], casquinha, "a");
     expect(alterarQuantidade(linhas, "a", 0)).toEqual([]);
@@ -131,6 +147,13 @@ describe("calcularItem (regra usada pelo servidor)", () => {
   it("recusa valor em produto sem preço do kg e acima de 100 kg", () => {
     expect(() => calcularItem({ ...sorveteKg, precoCentavos: 0 }, { valorCentavos: 2000 })).toThrow(ErroItem);
     expect(() => calcularItem(sorveteKg, { valorCentavos: 600_000 })).toThrow("passa de 100 kg");
+  });
+
+  it("sem preço no cadastro cobra o valor digitado; com preço, recusa valor da tela", () => {
+    const semPreco = { ...picole, precoCentavos: 0 };
+    expect(calcularItem(semPreco, { quantidade: 3, valorCentavos: 1000 })).toEqual({ quantidade: 3, pesoGramas: null, pesoPeloValor: false, totalCentavos: 1000 });
+    expect(() => calcularItem(semPreco, { quantidade: 3 })).toThrow("Digite o valor");
+    expect(() => calcularItem(picole, { quantidade: 3, valorCentavos: 1 })).toThrow("agora tem preço");
   });
 
   it("recusa forma que não combina com o tipo do produto", () => {
