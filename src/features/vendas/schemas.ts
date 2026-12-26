@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PROMOCAO_PICOLE } from "./regras";
 
 const itemSchema = z.union([
   // Produto por unidade sem preço no cadastro: vem a quantidade e o valor digitado na venda.
@@ -8,6 +9,8 @@ const itemSchema = z.union([
   z.object({ produtoId: z.uuid(), pesoGramas: z.number().int().min(1).max(100_000) }),
   // Produto por peso cobrado pelo valor que a balança mostrou.
   z.object({ produtoId: z.uuid(), valorCentavos: z.number().int().min(1).max(10_000_000) }),
+  // Promoção de picolés: só os sabores escolhidos (pode repetir). O preço é regra do servidor.
+  z.object({ promocaoPicole: z.array(z.uuid()).length(PROMOCAO_PICOLE.quantidade) }),
 ]);
 
 const centavos = z.number().int().min(0).max(10_000_000);

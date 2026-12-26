@@ -42,12 +42,12 @@ export function Carrinho({ titulo, rotuloTotal, carrinho, vazio, children }: Car
   // Cupom do caixa: cabeçalho com a contagem, itens rolando por dentro e o total sempre à vista no pé.
   return (
     <section aria-labelledby="titulo-carrinho" className="flex h-full flex-col overflow-hidden rounded-card bg-superficie shadow-elevada ring-1 ring-borda">
-      <div className="flex items-center justify-between gap-2 border-b border-borda px-4 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-borda px-3 py-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-campo bg-secundaria-suave text-secundaria-escura">
-            <ShoppingBasket className="size-5" />
+          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-campo bg-secundaria-suave text-secundaria-escura">
+            <ShoppingBasket className="size-4" />
           </span>
-          <h2 id="titulo-carrinho" className="truncate text-xl">
+          <h2 id="titulo-carrinho" className="truncate text-base">
             {titulo}
           </h2>
         </div>
@@ -64,7 +64,7 @@ export function Carrinho({ titulo, rotuloTotal, carrinho, vazio, children }: Car
           <p className="max-w-60 text-texto-suave">{vazio}</p>
         </div>
       ) : (
-        <ul ref={refLista} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4">
+        <ul ref={refLista} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3">
           {carrinho.linhas.map((linha, indice) => (
             <LinhaDoCarrinho
               key={linha.chave}
@@ -80,11 +80,11 @@ export function Carrinho({ titulo, rotuloTotal, carrinho, vazio, children }: Car
         </ul>
       )}
 
-      <div className="flex shrink-0 flex-col gap-3 border-t border-dashed border-borda-forte/50 bg-fundo/70 p-4">
+      <div className="flex shrink-0 flex-col gap-2 border-t border-dashed border-borda-forte/50 bg-fundo/70 p-3">
         {/* Mesmo formato do TotalDestaque (rótulo e valor juntos, ao vivo). */}
         <div aria-live="polite" aria-atomic="true" className="flex flex-wrap items-baseline justify-between gap-x-3">
           <span className="font-semibold text-texto-suave">{rotuloTotal}</span>
-          <span className="text-total font-extrabold tracking-tight tabular-nums">{formatarReais(carrinho.totalCentavos)}</span>
+          <span className="text-3xl font-extrabold tracking-tight tabular-nums">{formatarReais(carrinho.totalCentavos)}</span>
         </div>
         {children}
       </div>

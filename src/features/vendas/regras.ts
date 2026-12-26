@@ -45,6 +45,35 @@ export function calcularItem(produto: { nome: string; tipoVenda: "unidade" | "pe
   return { quantidade: 1, pesoGramas, pesoPeloValor: true, totalCentavos: item.valorCentavos };
 }
 
+// Promoção de picolés: só o comum, pelo preço do cadastro (Tentação e Bombom custam mais e ficam fora).
+export const PROMOCAO_PICOLE = {
+  nome: "PROMOÇÃO 3 PICOLÉS",
+  quantidade: 3,
+  totalCentavos: 1000,
+  precoUnitarioCentavos: 500,
+  categoria: "PICOLÉS",
+} as const;
+
+export function participaDaPromocao(produto: { tipoVenda: "unidade" | "peso"; precoCentavos: number; categoria: string | null }) {
+  return (
+    produto.tipoVenda === "unidade" &&
+    produto.precoCentavos === PROMOCAO_PICOLE.precoUnitarioCentavos &&
+    produto.categoria === PROMOCAO_PICOLE.categoria
+  );
+}
+
+// Reparte o preço da promoção entre os sabores (334 + 333 + 333) e junta os repetidos: a soma fecha sempre no total.
+export function dividirPromocao(saborIds: string[]) {
+  const base = Math.floor(PROMOCAO_PICOLE.totalCentavos / saborIds.length);
+  const sobra = PROMOCAO_PICOLE.totalCentavos - base * saborIds.length;
+  const partes = new Map<string, { quantidade: number; totalCentavos: number }>();
+  saborIds.forEach((id, indice) => {
+    const parte = partes.get(id) ?? { quantidade: 0, totalCentavos: 0 };
+    partes.set(id, { quantidade: parte.quantidade + 1, totalCentavos: parte.totalCentavos + base + (indice < sobra ? 1 : 0) });
+  });
+  return [...partes].map(([produtoId, parte]) => ({ produtoId, ...parte }));
+}
+
 export function totalDaVenda(itens: { totalCentavos: number }[]) {
   return itens.reduce((soma, item) => soma + item.totalCentavos, 0);
 }
@@ -92,6 +121,8 @@ export type LinhaCarrinho = {
   modoPeso: ModoPeso;
   /** Valor da linha inteira, digitado: peso no modo "valor" ou produto sem preço. Null enquanto falta digitar. */
   valorCentavos: number | null;
+  /** Só na linha da promoção de picolés: os sabores escolhidos, com repetição. */
+  sabores?: ProdutoVenda[];
 };
 
 // Por unidade soma na linha existente; por peso abre uma linha nova (cada copo é pesado à parte).
@@ -105,10 +136,17 @@ export function adicionarAoCarrinho(linhas: LinhaCarrinho[], produto: ProdutoVen
   return [...linhas, { chave, produto, quantidade: 1, pesoGramas: null, modoPeso: modo, valorCentavos: null }];
 }
 
+// Cada promoção é uma linha nova, com os próprios sabores. O id do produto é só da tela: o envio leva os sabores.
+export function adicionarPromocao(linhas: LinhaCarrinho[], sabores: ProdutoVenda[], chave: string): LinhaCarrinho[] {
+  const produto: ProdutoVenda = { id: "promocao-picole", nome: PROMOCAO_PICOLE.nome, tipoVenda: "unidade", precoCentavos: PROMOCAO_PICOLE.totalCentavos };
+  return [...linhas, { chave, produto, quantidade: 1, pesoGramas: null, modoPeso: "gramas", valorCentavos: null, sabores }];
+}
+
+// A linha da promoção não passa de 1: outra promoção tem outros sabores.
 // No produto sem preço o valor digitado é da linha inteira: mudou a quantidade, pede o valor de novo.
 export function alterarQuantidade(linhas: LinhaCarrinho[], chave: string, quantidade: number) {
   if (quantidade < 1) return linhas.filter((linha) => linha.chave !== chave);
-  return linhas.map((linha) => (linha.chave === chave ? { ...linha, quantidade: Math.min(quantidade, 999), valorCentavos: null } : linha));
+  return linhas.map((linha) => (linha.chave === chave ? { ...linha, quantidade: Math.min(quantidade, linha.sabores ? 1 : 999), valorCentavos: null } : linha));
 }
 
 export function definirPeso(linhas: LinhaCarrinho[], chave: string, pesoGramas: number | null) {
@@ -142,12 +180,13 @@ export function totalDoCarrinho(linhas: LinhaCarrinho[]) {
   return linhas.reduce((soma, linha) => soma + totalDaLinha(linha), 0);
 }
 
-/** Quanto de cada produto está no carrinho, pelo id: unidades somadas; no produto por peso, um por copo (linha). */
+/** Quanto de cada produto está no carrinho, pelo id: unidades somadas; no produto por peso, um por copo (linha); na promoção, cada sabor. */
 export function quantidadePorProduto(linhas: LinhaCarrinho[]) {
   const contagem = new Map<string, number>();
+  const somar = (id: string, quanto: number) => contagem.set(id, (contagem.get(id) ?? 0) + quanto);
   for (const linha of linhas) {
-    const quanto = linha.produto.tipoVenda === "peso" ? 1 : linha.quantidade;
-    contagem.set(linha.produto.id, (contagem.get(linha.produto.id) ?? 0) + quanto);
+    if (linha.sabores) linha.sabores.forEach((sabor) => somar(sabor.id, 1));
+    else somar(linha.produto.id, linha.produto.tipoVenda === "peso" ? 1 : linha.quantidade);
   }
   return contagem;
 }
@@ -165,6 +204,7 @@ export function carrinhoPronto(linhas: LinhaCarrinho[]) {
 // Formato esperado por `itensSchema` (schemas.ts).
 export function itensParaEnvio(linhas: LinhaCarrinho[]) {
   return linhas.map((linha) => {
+    if (linha.sabores) return { promocaoPicole: linha.sabores.map((sabor) => sabor.id) };
     if (linha.produto.tipoVenda === "peso" && linha.modoPeso === "valor" && linha.valorCentavos !== null) {
       return { produtoId: linha.produto.id, valorCentavos: linha.valorCentavos };
     }

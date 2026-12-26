@@ -93,10 +93,10 @@ export function PdvBalcao({ produtos, bandeiras, comandas }: PdvBalcaoProps) {
   return (
     // Do tablet para cima: comandas e produtos à esquerda (só a grade rola) e o cupom na altura toda à direita, com o total sempre à vista.
     <div className="flex flex-col gap-3 md:h-full">
-      <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1fr)_22rem] lg:grid-cols-[minmax(0,1fr)_25rem] md:grid-rows-[minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3 md:min-h-0">
           {comandas}
-          <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} noCupom={quantidadePorProduto(carrinho.linhas)} refBusca={refBusca} />
+          <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} aoEscolherPromocao={carrinho.adicionarPromocao} noCupom={quantidadePorProduto(carrinho.linhas)} refBusca={refBusca} />
         </div>
         <div className="md:min-h-0">
           <Carrinho titulo="Venda atual" rotuloTotal="Total" carrinho={carrinho} vazio="Toque nos produtos ou busque pelo nome para começar a venda.">

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   novoIdVenda,
   adicionarAoCarrinho,
+  adicionarPromocao,
   calcularItem,
   ErroItem,
   alterarQuantidade,
@@ -10,8 +11,10 @@ import {
   definirModoPeso,
   definirPeso,
   definirValor,
+  dividirPromocao,
   formatarDataHora,
   itensParaEnvio,
+  participaDaPromocao,
   quantidadePorProduto,
   tempoAberta,
   totalDaVenda,
@@ -127,6 +130,49 @@ describe("carrinho", () => {
     const linhas = adicionarAoCarrinho([], casquinha, "a");
     expect(alterarQuantidade(linhas, "a", 0)).toEqual([]);
     expect(itensParaEnvio(alterarQuantidade(linhas, "a", 3))).toEqual([{ produtoId: "p1", quantidade: 3 }]);
+  });
+});
+
+describe("promoção de 3 picolés por R$ 10,00", () => {
+  const uva = { id: "uva", nome: "PICOLÉ UVA", tipoVenda: "unidade" as const, precoCentavos: 500 };
+  const coco = { ...uva, id: "coco", nome: "PICOLÉ COCO" };
+
+  it("só vale para o picolé comum de R$ 5,00", () => {
+    const comum = { tipoVenda: "unidade" as const, precoCentavos: 500, categoria: "PICOLÉS" };
+    expect(participaDaPromocao(comum)).toBe(true);
+    expect(participaDaPromocao({ ...comum, precoCentavos: 650 })).toBe(false);
+    expect(participaDaPromocao({ ...comum, categoria: "BEBIDAS" })).toBe(false);
+    expect(participaDaPromocao({ ...comum, categoria: null })).toBe(false);
+    expect(participaDaPromocao({ ...comum, tipoVenda: "peso" })).toBe(false);
+  });
+
+  it("reparte exatamente R$ 10,00 entre sabores distintos, repetidos ou iguais", () => {
+    expect(dividirPromocao(["a", "b", "c"])).toEqual([
+      { produtoId: "a", quantidade: 1, totalCentavos: 334 },
+      { produtoId: "b", quantidade: 1, totalCentavos: 333 },
+      { produtoId: "c", quantidade: 1, totalCentavos: 333 },
+    ]);
+    expect(dividirPromocao(["a", "b", "a"])).toEqual([
+      { produtoId: "a", quantidade: 2, totalCentavos: 667 },
+      { produtoId: "b", quantidade: 1, totalCentavos: 333 },
+    ]);
+    expect(dividirPromocao(["b", "a", "a"]).map((parte) => parte.totalCentavos)).toEqual([334, 666]);
+    expect(dividirPromocao(["a", "a", "a"])).toEqual([{ produtoId: "a", quantidade: 3, totalCentavos: 1000 }]);
+  });
+
+  it("cada promoção é uma linha própria, pronta, que não passa de 1 e envia os sabores", () => {
+    let linhas = adicionarPromocao([], [uva, coco, uva], "a");
+    linhas = alterarQuantidade(adicionarPromocao(linhas, [coco, coco, coco], "b"), "a", 2);
+    expect(linhas.map((linha) => [linha.chave, linha.quantidade])).toEqual([["a", 1], ["b", 1]]);
+    expect(carrinhoPronto(linhas)).toBe(true);
+    expect(totalDoCarrinho(linhas)).toBe(2000);
+    expect(itensParaEnvio(linhas)).toEqual([{ promocaoPicole: ["uva", "coco", "uva"] }, { promocaoPicole: ["coco", "coco", "coco"] }]);
+    expect(alterarQuantidade(linhas, "a", 0).map((linha) => linha.chave)).toEqual(["b"]);
+  });
+
+  it("conta os sabores junto com os picolés avulsos", () => {
+    const linhas = adicionarPromocao(adicionarAoCarrinho([], uva, "a"), [uva, coco, uva], "b");
+    expect(Object.fromEntries(quantidadePorProduto(linhas))).toEqual({ uva: 3, coco: 1 });
   });
 });
 

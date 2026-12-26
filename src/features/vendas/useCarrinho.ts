@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import {
   adicionarAoCarrinho,
+  adicionarPromocao,
   alterarQuantidade,
   carrinhoPronto,
   definirModoPeso,
@@ -29,6 +30,11 @@ export function useCarrinho() {
       contador.current += 1;
       const chave = `linha-${contador.current}`;
       setLinhas((atual) => adicionarAoCarrinho(atual, produto, chave, modoPeso));
+    },
+    adicionarPromocao(sabores: ProdutoVenda[]) {
+      contador.current += 1;
+      const chave = `linha-${contador.current}`;
+      setLinhas((atual) => adicionarPromocao(atual, sabores, chave));
     },
     alterarQuantidade(chave: string, quantidade: number) {
       setLinhas((atual) => alterarQuantidade(atual, chave, quantidade));

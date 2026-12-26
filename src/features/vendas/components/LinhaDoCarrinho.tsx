@@ -18,8 +18,8 @@ type LinhaDoCarrinhoProps = {
   sufixo?: string;
 };
 
-// Botões redondos de 48 px (alvo de toque do balcão), sem borda pesada.
-const botaoRedondo = "grid size-12 shrink-0 place-items-center rounded-full transition active:scale-90 disabled:cursor-not-allowed disabled:opacity-50";
+// Botões redondos de 40 px: linha compacta, ainda confortável para o dedo.
+const botaoRedondo = "grid size-10 shrink-0 place-items-center rounded-full transition active:scale-90 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoDefinirModoPeso, aoDefinirValor, aoRemover, sufixo }: LinhaDoCarrinhoProps) {
   const { produto } = linha;
@@ -34,15 +34,15 @@ export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoD
   ];
 
   return (
-    <li className="flex flex-col gap-2.5 border-b border-borda py-3 last:border-b-0 motion-safe:animate-entrar">
+    <li className="flex flex-col gap-1.5 border-b border-borda py-2 last:border-b-0 motion-safe:animate-entrar">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="leading-snug font-semibold">{nome}</p>
-          <p className="text-sm text-texto-suave tabular-nums">
-            {pedeValor ? "Valor digitado na hora" : `${formatarReais(produto.precoCentavos)}${porPeso ? " o kg" : " cada"}`}
+          <p className="text-sm leading-snug font-semibold">{nome}</p>
+          <p className="text-xs text-texto-suave tabular-nums">
+            {linha.sabores ? linha.sabores.map((sabor) => sabor.nome).join(" + ") : pedeValor ? "Valor digitado na hora" : `${formatarReais(produto.precoCentavos)}${porPeso ? " o kg" : " cada"}`}
           </p>
         </div>
-        <p className="shrink-0 text-xl font-bold tabular-nums">{formatarReais(totalDaLinha(linha))}</p>
+        <p className="shrink-0 text-base font-bold tabular-nums">{formatarReais(totalDaLinha(linha))}</p>
       </div>
 
       <div className="flex items-start gap-2">
@@ -101,7 +101,7 @@ export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoD
               )}
             </div>
           </>
-        ) : (
+        ) : linha.sabores ? null : (
           <div className="flex items-center rounded-full bg-fundo ring-1 ring-borda" role="group" aria-label={`Quantidade de ${produto.nome}`}>
             <button
               type="button"
@@ -111,7 +111,7 @@ export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoD
             >
               <Minus aria-hidden="true" className="size-5" />
             </button>
-            <output aria-live="polite" className="min-w-8 text-center text-xl font-bold tabular-nums">
+            <output aria-live="polite" className="min-w-6 text-center text-base font-bold tabular-nums">
               {linha.quantidade}
             </output>
             <button
@@ -134,7 +134,7 @@ export function LinhaDoCarrinho({ linha, aoAlterarQuantidade, aoDefinirPeso, aoD
               autoFocus={linha.quantidade === 1 && linha.valorCentavos === null}
               valorInicialCentavos={linha.valorCentavos ?? 0}
               aoMudar={(centavos) => aoDefinirValor(centavos || null)}
-              dica={linha.quantidade === 1 ? "Digite o valor." : `Digite o valor das ${linha.quantidade} unidades juntas.`}
+              dica={linha.valorCentavos !== null ? undefined : linha.quantidade === 1 ? "Digite o valor." : `Digite o valor das ${linha.quantidade} unidades juntas.`}
             />
           </div>
         ) : null}

@@ -90,8 +90,8 @@ export function PdvComanda({ vendaId, totalCentavos, produtos, bandeiras, itensL
   const pendentes = carrinho.linhas.length > 0;
 
   return (
-    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} noCupom={quantidadePorProduto(carrinho.linhas)} refBusca={refBusca} />
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_22rem] lg:grid-cols-[minmax(0,1fr)_25rem]">
+      <GradeProdutos produtos={produtos} aoEscolher={carrinho.adicionar} aoEscolherPromocao={carrinho.adicionarPromocao} noCupom={quantidadePorProduto(carrinho.linhas)} refBusca={refBusca} />
       <div className="flex flex-col gap-4">
         <section aria-labelledby="titulo-itens-comanda" className="flex flex-col gap-3 rounded-card bg-superficie p-4 shadow-suave ring-1 ring-borda">
           <h2 id="titulo-itens-comanda" className="flex items-center gap-2.5 text-xl">

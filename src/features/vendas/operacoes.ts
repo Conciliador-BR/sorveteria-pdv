@@ -1,8 +1,8 @@
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import type { getDb } from "@/db";
-import { bandeiras, estoqueMovimentos, pagamentos, produtos, vendaItens } from "@/db/schema";
-import { calcularItem, ErroItem, pedeValorNaVenda, type PagamentoInformado } from "./regras";
+import { bandeiras, categorias, estoqueMovimentos, pagamentos, produtos, vendaItens } from "@/db/schema";
+import { calcularItem, dividirPromocao, ErroItem, participaDaPromocao, pedeValorNaVenda, type PagamentoInformado } from "./regras";
 import type { ItemPedido } from "./schemas";
 
 export type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
@@ -15,17 +15,42 @@ export const LIMITE_CENTAVOS = 10_000_000;
 // Preço, nome e tipo vêm do cadastro, nunca do navegador. Duas exceções, em que o total é o que o
 // funcionário digitou: o valor da balança (as gramas gravadas são estimadas) e o produto por unidade
 // sem preço no cadastro (o preço unitário gravado é a média, arredondada).
+// A promoção de picolés vira uma linha por sabor, para o estoque baixar cada um.
 export async function montarItens(tx: Tx, itens: ItemPedido[], vendaId: string, lancadoPor: string) {
-  const ids = [...new Set(itens.map((item) => item.produtoId))];
+  const ids = [...new Set(itens.flatMap((item) => ("promocaoPicole" in item ? item.promocaoPicole : [item.produtoId])))];
   const cadastro = await tx
-    .select({ id: produtos.id, nome: produtos.nome, tipoVenda: produtos.tipoVenda, precoCentavos: produtos.precoCentavos })
+    .select({ id: produtos.id, nome: produtos.nome, tipoVenda: produtos.tipoVenda, precoCentavos: produtos.precoCentavos, categoria: categorias.nome })
     .from(produtos)
+    .leftJoin(categorias, eq(produtos.categoriaId, categorias.id))
     .where(and(inArray(produtos.id, ids), eq(produtos.ativo, true)));
   const porId = new Map(cadastro.map((produto) => [produto.id, produto]));
 
-  return itens.map((item) => {
-    const produto = porId.get(item.produtoId);
+  function buscar(id: string) {
+    const produto = porId.get(id);
     if (!produto) throw new ErroVenda("Um dos produtos não está mais disponível. Atualize a tela.");
+    return produto;
+  }
+
+  return itens.flatMap((item): (typeof vendaItens.$inferInsert & { totalCentavos: number })[] => {
+    if ("promocaoPicole" in item) {
+      return dividirPromocao(item.promocaoPicole).map(({ produtoId, quantidade, totalCentavos }) => {
+        const sabor = buscar(produtoId);
+        if (!participaDaPromocao(sabor)) throw new ErroVenda(`${sabor.nome} não participa da promoção de picolés. Atualize a tela.`);
+        return {
+          vendaId,
+          produtoId: sabor.id,
+          nomeProduto: sabor.nome,
+          tipoVenda: sabor.tipoVenda,
+          quantidade,
+          pesoGramas: null,
+          pesoPeloValor: false,
+          precoUnitarioCentavos: Math.round(totalCentavos / quantidade),
+          totalCentavos,
+          lancadoPor,
+        };
+      });
+    }
+    const produto = buscar(item.produtoId);
     let calculado: ReturnType<typeof calcularItem>;
     try {
       calculado = calcularItem(produto, item);
@@ -35,7 +60,7 @@ export async function montarItens(tx: Tx, itens: ItemPedido[], vendaId: string, 
     }
     const { quantidade, pesoGramas, pesoPeloValor, totalCentavos } = calculado;
     if (totalCentavos > LIMITE_CENTAVOS) throw new ErroVenda(`O item ${produto.nome} passou do limite por venda.`);
-    return {
+    return [{
       vendaId,
       produtoId: produto.id,
       nomeProduto: produto.nome,
@@ -46,7 +71,7 @@ export async function montarItens(tx: Tx, itens: ItemPedido[], vendaId: string, 
       precoUnitarioCentavos: pedeValorNaVenda(produto) ? Math.round(totalCentavos / quantidade) : produto.precoCentavos,
       totalCentavos,
       lancadoPor,
-    } satisfies typeof vendaItens.$inferInsert;
+    }];
   });
 }
 

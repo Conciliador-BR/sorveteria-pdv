@@ -49,9 +49,10 @@
 
   /* Escala de texto: 12, 14, 16 (base), 20, 24, 32 e 48 (total da venda); 40 a 64 só na apresentação. */
   --text-*: initial;
-  --text-xs: 0.75rem;
+  /* Piso de 10,5 e 11 px: no computador a base diminui e as letras miúdas continuam legíveis. */
+  --text-xs: max(0.75rem, 10.5px);
   --text-xs--line-height: 1rem;
-  --text-sm: 0.875rem;
+  --text-sm: max(0.875rem, 11px);
   --text-sm--line-height: 1.25rem;
   --text-base: 1rem;
   --text-base--line-height: 1.5rem;
@@ -216,5 +217,13 @@
   .cupom-pagina {
     page: cupom;
     background-color: var(--color-superficie);
+  }
+}
+
+/* Computador e notebook (com mouse, em qualquer largura ou zoom): tudo a 75%, porque o Windows já amplia a tela Full HD.
+   As medidas são em rem, então texto, espaços e botões diminuem juntos. Toque continua no tamanho cheio. */
+@media (pointer: fine) {
+  html {
+    font-size: 75%;
   }
 }

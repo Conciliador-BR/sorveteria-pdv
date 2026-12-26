@@ -7,11 +7,14 @@ import { FotoProduto } from "@/features/produtos/components/FotoProduto";
 import { formatarReais } from "@/lib/dinheiro";
 import { cn } from "@/lib/utils";
 import type { ProdutoParaVenda } from "../queries";
-import { pedeValorNaVenda } from "../regras";
+import { pedeValorNaVenda, PROMOCAO_PICOLE } from "../regras";
+import { PromocaoPicoles } from "./PromocaoPicoles";
 
 type GradeProdutosProps = {
   produtos: ProdutoParaVenda[];
   aoEscolher: (produto: ProdutoParaVenda) => void;
+  /** Promoção de picolés confirmada, com os sabores escolhidos. */
+  aoEscolherPromocao: (sabores: ProdutoParaVenda[]) => void;
   /** Quantas unidades (ou copos, no produto por peso) de cada produto já estão no cupom, pelo id. */
   noCupom?: ReadonlyMap<string, number>;
   /** Para a tela devolver o foco à busca (ex.: "Nova venda"). */
@@ -23,7 +26,7 @@ const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, 
 const SEM_CATEGORIA = "Sem categoria";
 const categoriaDe = (produto: ProdutoParaVenda) => produto.categoria ?? SEM_CATEGORIA;
 
-export function GradeProdutos({ produtos, aoEscolher, noCupom, refBusca }: GradeProdutosProps) {
+export function GradeProdutos({ produtos, aoEscolher, aoEscolherPromocao, noCupom, refBusca }: GradeProdutosProps) {
   const [busca, setBusca] = useState("");
   // Abas de categoria como no caixa de supermercado; a busca sempre procura em todas.
   const [categoria, setCategoria] = useState<string | null>(null);
@@ -66,7 +69,7 @@ export function GradeProdutos({ produtos, aoEscolher, noCupom, refBusca }: Grade
           placeholder="Buscar pelo nome ou código…"
           autoComplete="off"
           aria-keyshortcuts="F2"
-          className="min-h-13 rounded-botao border pr-14 pl-12"
+          className="min-h-12 rounded-botao border pr-14 pl-12"
         />
         <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-texto-suave" />
         {busca ? null : (
@@ -93,7 +96,7 @@ export function GradeProdutos({ produtos, aoEscolher, noCupom, refBusca }: Grade
                   setBusca("");
                 }}
                 className={cn(
-                  "flex min-h-12 shrink-0 items-center gap-2 rounded-full px-4 font-semibold transition active:scale-[0.97]",
+                  "flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition active:scale-[0.97]",
                   ativa ? "bg-tinta text-superficie shadow-suave" : "bg-superficie text-texto ring-1 ring-borda hover:ring-borda-forte",
                 )}
               >
@@ -120,8 +123,14 @@ export function GradeProdutos({ produtos, aoEscolher, noCupom, refBusca }: Grade
         // Folga interna para o contorno de foco dos cartões não ser cortado pela rolagem.
         <ul
           aria-label={termo ? "Resultado da busca" : (categoria ?? "Todos os produtos")}
-          className="-m-1.5 grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 overflow-y-auto overscroll-contain p-1.5"
+          className="-m-1.5 grid min-h-0 flex-1 auto-rows-max grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2 overflow-y-auto overscroll-contain p-1.5"
         >
+          {/* A promoção é o primeiro cartão da categoria dos picolés. */}
+          {!termo && categoria === PROMOCAO_PICOLE.categoria ? (
+            <li className="empty:hidden">
+              <PromocaoPicoles produtos={produtos} aoConfirmar={aoEscolherPromocao} />
+            </li>
+          ) : null}
           {filtrados.map((produto) => {
             const quantidade = noCupom?.get(produto.id) ?? 0;
             return (
@@ -130,36 +139,39 @@ export function GradeProdutos({ produtos, aoEscolher, noCupom, refBusca }: Grade
                   type="button"
                   onClick={() => escolher(produto)}
                   className={cn(
-                    "group relative flex h-full w-full flex-col overflow-hidden rounded-card bg-superficie text-left shadow-suave ring-1 transition duration-150",
-                    "hover:-translate-y-0.5 hover:shadow-elevada active:translate-y-0 active:scale-[0.97]",
+                    "flex h-full min-h-16 w-full items-center gap-2 rounded-campo bg-superficie px-2.5 py-2 text-left shadow-suave ring-1 transition duration-150",
+                    "hover:shadow-elevada active:scale-[0.97]",
                     quantidade ? "ring-2 ring-secundaria" : "ring-borda hover:ring-primaria/50",
                   )}
                 >
-                  <FotoProduto produto={produto} iniciaisDe={produto.nome} grupo={categoriaDe(produto)} className="aspect-video xl:aspect-[3/2]" />
-                  <span className="flex flex-1 flex-col justify-between gap-1.5 p-3">
-                    <span className="line-clamp-2 leading-snug font-semibold">{produto.nome}</span>
-                    <span className="text-base font-bold text-primaria-escura tabular-nums">
-                      {pedeValorNaVenda(produto) ? "Digitar valor" : formatarReais(produto.precoCentavos)}
-                      {produto.tipoVenda === "peso" ? (
-                        <>
-                          <span aria-hidden="true" className="text-sm font-semibold text-texto-suave">
-                            /kg
-                          </span>
-                          <span className="sr-only"> o quilo, por peso</span>
-                        </>
+                  {/* Cartão compacto: a miniatura só aparece quando o produto tem foto. */}
+                  {produto.imagem || produto.fotoId ? <FotoProduto produto={produto} className="size-10 shrink-0 rounded-campo" /> : null}
+                  <span className="flex min-w-0 flex-1 flex-col justify-between gap-1 self-stretch">
+                    <span className="line-clamp-3 text-sm leading-tight font-semibold">{produto.nome}</span>
+                    <span className="flex min-h-5 items-center justify-between gap-1">
+                      <span className="text-sm font-bold text-primaria-escura tabular-nums">
+                        {pedeValorNaVenda(produto) ? "Digitar valor" : formatarReais(produto.precoCentavos)}
+                        {produto.tipoVenda === "peso" ? (
+                          <>
+                            <span aria-hidden="true" className="text-xs font-semibold text-texto-suave">
+                              /kg
+                            </span>
+                            <span className="sr-only"> o quilo, por peso</span>
+                          </>
+                        ) : null}
+                      </span>
+                      {quantidade ? (
+                        // A key refaz o "salto" do selo a cada unidade lançada.
+                        <span
+                          key={quantidade}
+                          className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-secundaria px-1.5 text-xs font-bold text-superficie tabular-nums motion-safe:animate-saltar"
+                        >
+                          {quantidade}
+                          <span className="sr-only"> no cupom</span>
+                        </span>
                       ) : null}
                     </span>
                   </span>
-                  {quantidade ? (
-                    // A key refaz o "salto" do selo a cada unidade lançada.
-                    <span
-                      key={quantidade}
-                      className="absolute top-2 right-2 grid h-8 min-w-8 place-items-center rounded-full bg-secundaria px-2 text-sm font-bold text-superficie tabular-nums shadow-brilho-secundaria motion-safe:animate-saltar"
-                    >
-                      {quantidade}
-                      <span className="sr-only"> no cupom</span>
-                    </span>
-                  ) : null}
                 </button>
               </li>
             );

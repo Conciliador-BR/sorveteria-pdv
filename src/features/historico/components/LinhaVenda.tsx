@@ -13,7 +13,7 @@ export function LinhaVenda({ venda }: { venda: VendaLista }) {
     <li>
       <Link
         href={`/vendas/${venda.id}`}
-        className="grid min-h-12 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-primaria-suave sm:grid-cols-[5rem_1fr_auto_auto]"
+        className="grid min-h-12 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-primaria-suave sm:grid-cols-[9rem_1fr_auto_auto]"
       >
         <span className="font-semibold tabular-nums">
           Nº {venda.numero}
